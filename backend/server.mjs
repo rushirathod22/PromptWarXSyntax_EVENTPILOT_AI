@@ -79,6 +79,8 @@ app.post('/api/plan/stream', async (req, res) => {
       eventDate: req.body.eventDate,
       budget: Math.round(req.body.budget),
       guestCount: req.body.guestCount,
+      ...(req.body.location ? { location: String(req.body.location).trim() } : {}),
+      ...(req.body.consultation ? { consultation: req.body.consultation } : {}),
     };
 
     const result = await executeBackendOrchestration({

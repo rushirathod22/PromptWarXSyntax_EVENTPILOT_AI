@@ -7,6 +7,7 @@ import {
   runDeterministicValidation,
 } from '../index';
 import { generateDemoMastermind, generateDemoWorkhorse } from '../../services/demoSimulation';
+import { createDefaultConsultation, estimateRealisticBudget } from '../../services/realisticBudgetEngine';
 
 describe('EventPilot AI Deterministic Validation Engine', () => {
   it('Test Case 1: Normal Event (30 days ahead, ₹50,000, 100 guests) passes validation', () => {
@@ -108,5 +109,23 @@ describe('EventPilot AI Deterministic Validation Engine', () => {
 
     expect(issues.some((i) => i.code === 'CIRCULAR_DEPENDENCY')).toBe(true);
     expect(issues.some((i) => i.code === 'DEPENDENCY_DEADLINE_VIOLATION')).toBe(true);
+  });
+
+  it('EventPilot 2.0 Realistic Budget Engine detects shortfall and generates client alternatives', () => {
+    const consultation = createDefaultConsultation('Wedding', 'Pune');
+    consultation.venueType = 'Luxury hotel';
+    consultation.cateringQuality = 'luxury';
+    consultation.decorQuality = 'luxury';
+
+    const estimate = estimateRealisticBudget({
+      guestCount: 250,
+      userBudget: 150000,
+      consultation,
+    });
+
+    expect(estimate.lines.length).toBeGreaterThanOrEqual(8);
+    expect(estimate.shortfall).toBeGreaterThan(0);
+    expect(estimate.alternatives.length).toBeGreaterThan(0);
+    expect(estimate.alternatives[0].savingsINR).toBeGreaterThan(0);
   });
 });

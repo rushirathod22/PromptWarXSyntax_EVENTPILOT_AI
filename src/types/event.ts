@@ -1,3 +1,5 @@
+import type { ClientConsultation } from './consultation';
+
 export type PlanningMode = 'normal' | 'accelerated' | 'rapid-execution';
 
 export interface EventInput {
@@ -6,6 +8,7 @@ export interface EventInput {
   budget: number;    // INR
   guestCount: number;
   location?: string; // Optional city/area for EventPilot Local
+  consultation?: ClientConsultation; // Full 6-step EventPilot 2.0 consultation
 }
 
 export interface DateIntelligence {

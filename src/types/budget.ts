@@ -2,6 +2,12 @@ export interface BudgetCategory {
   id: string;
   category: string;
   estimatedAmount: number;
+  estimatedMin?: number;
+  estimatedMax?: number;
+  quantity?: string;
+  unitPrice?: number;
+  pricingSource?: string;
+  evidenceStatus?: 'planning_estimate' | 'client_quote';
   description: string;
   assumptions: string[];
   isEssential?: boolean;
