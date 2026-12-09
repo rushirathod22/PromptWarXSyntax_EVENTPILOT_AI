@@ -9,6 +9,9 @@ export interface EventPilotUniverseProps {
   mastermindStatus: AgentCardStatus;
   workhorseStatus: AgentCardStatus;
   auditorStatus: AgentCardStatus;
+  mastermindTask?: string;
+  workhorseTask?: string;
+  auditorTask?: string;
   isValidated: boolean;
   lastRevisionTarget?: 'mastermind' | 'workhorse' | null;
 }
@@ -39,17 +42,17 @@ function isWebGLAvailable(): boolean {
   }
 }
 
-const POS_MASTERMIND = new THREE.Vector3(-2.6, 0.75, 0.8);
-const POS_WORKHORSE = new THREE.Vector3(2.6, 0.75, 0.8);
-const POS_AUDITOR = new THREE.Vector3(0, 1.05, -2.5);
-const POS_VENUE = new THREE.Vector3(0, 0.15, 0);
+const POS_MASTERMIND = new THREE.Vector3(0, 1.85, -2.55);
+const POS_WORKHORSE = new THREE.Vector3(-2.85, 1.15, 0.75);
+const POS_AUDITOR = new THREE.Vector3(2.85, 1.15, 0.75);
+const POS_VENUE = new THREE.Vector3(0, 0.25, 0);
 
 function TravelingParticle({
   from,
   to,
   color,
   active,
-  speed = 0.75,
+  speed = 0.8,
   offset = 0,
 }: {
   from: THREE.Vector3;
@@ -65,7 +68,7 @@ function TravelingParticle({
     if (!meshRef.current || !active) return;
     const t = (clock.getElapsedTime() * speed + offset) % 1;
     const pos = new THREE.Vector3().lerpVectors(from, to, t);
-    pos.y += Math.sin(t * Math.PI) * 0.65;
+    pos.y += Math.sin(t * Math.PI) * 0.7;
     meshRef.current.position.copy(pos);
   });
 
@@ -73,8 +76,8 @@ function TravelingParticle({
 
   return (
     <mesh ref={meshRef}>
-      <sphereGeometry args={[0.075, 16, 16]} />
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} />
+      <sphereGeometry args={[0.08, 16, 16]} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.6} />
     </mesh>
   );
 }
@@ -92,9 +95,9 @@ function ConnectionArc({
 }) {
   const tubeGeo = useMemo(() => {
     const mid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
-    mid.y += 0.65;
+    mid.y += 0.7;
     const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
-    return new THREE.TubeGeometry(curve, 24, active ? 0.022 : 0.012, 8, false);
+    return new THREE.TubeGeometry(curve, 24, active ? 0.024 : 0.012, 8, false);
   }, [from, to, active]);
 
   return (
@@ -102,15 +105,85 @@ function ConnectionArc({
       <meshStandardMaterial
         color={active ? color : '#E8D8E1'}
         emissive={active ? color : '#000000'}
-        emissiveIntensity={active ? 0.45 : 0}
+        emissiveIntensity={active ? 0.5 : 0}
         transparent
-        opacity={active ? 0.9 : 0.45}
+        opacity={active ? 0.92 : 0.35}
       />
     </mesh>
   );
 }
 
-function MiniatureEventVenue({
+function DetailedChair({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* Seat */}
+      <mesh castShadow position={[0, 0.06, 0]}>
+        <boxGeometry args={[0.14, 0.03, 0.14]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.35} />
+      </mesh>
+      {/* Backrest */}
+      <mesh castShadow position={[0, 0.13, 0.055]}>
+        <boxGeometry args={[0.14, 0.12, 0.025]} />
+        <meshStandardMaterial color="#FCE4ED" roughness={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+function BanquetTable({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* Tablecloth Cylinder */}
+      <mesh castShadow receiveShadow position={[0, 0.11, 0]}>
+        <cylinderGeometry args={[0.24, 0.27, 0.22, 20]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.4} />
+      </mesh>
+      {/* Floral Centerpiece */}
+      <mesh position={[0, 0.25, 0]}>
+        <sphereGeometry args={[0.075, 12, 12]} />
+        <meshStandardMaterial color="#E66A9D" emissive="#D85B91" emissiveIntensity={0.2} />
+      </mesh>
+      {/* Mini Chairs around table */}
+      {[0, 1.57, 3.14, 4.71].map((angle, i) => (
+        <mesh
+          key={i}
+          castShadow
+          position={[Math.cos(angle) * 0.33, 0.07, Math.sin(angle) * 0.33]}
+        >
+          <boxGeometry args={[0.1, 0.12, 0.1]} />
+          <meshStandardMaterial color="#EEE7FA" roughness={0.4} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function BlossomTree({
+  position,
+  leafColor = '#F7B2CE',
+}: {
+  position: [number, number, number];
+  leafColor?: string;
+}) {
+  return (
+    <group position={position}>
+      <mesh castShadow position={[0, 0.16, 0]}>
+        <cylinderGeometry args={[0.03, 0.045, 0.32, 8]} />
+        <meshStandardMaterial color="#8C6D62" roughness={0.8} />
+      </mesh>
+      <mesh castShadow position={[0, 0.38, 0]}>
+        <sphereGeometry args={[0.2, 14, 14]} />
+        <meshStandardMaterial color={leafColor} roughness={0.6} />
+      </mesh>
+      <mesh castShadow position={[0.1, 0.32, 0.06]}>
+        <sphereGeometry args={[0.13, 12, 12]} />
+        <meshStandardMaterial color={leafColor} roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+function DetailedEventVenue({
   isAuditing,
   isValidated,
 }: {
@@ -118,20 +191,26 @@ function MiniatureEventVenue({
   isValidated: boolean;
 }) {
   const scanRingRef = useRef<THREE.Mesh>(null);
+  const starRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
     if (scanRingRef.current && isAuditing) {
-      const t = clock.getElapsedTime();
-      scanRingRef.current.position.y = 0.25 + (Math.sin(t * 2.2) + 1) * 0.45;
-      scanRingRef.current.rotation.z = t * 0.8;
+      scanRingRef.current.position.y = 0.3 + (Math.sin(t * 2.2) + 1) * 0.45;
+      scanRingRef.current.rotation.z = t * 0.9;
+    }
+    if (starRef.current) {
+      starRef.current.rotation.z = Math.sin(t * 1.2) * 0.08;
     }
   });
 
-  const seats = useMemo(() => {
+  const chairPositions = useMemo(() => {
     const arr: [number, number, number][] = [];
-    for (let row = 0; row < 2; row++) {
-      for (let col = -2; col <= 2; col++) {
-        arr.push([col * 0.32, 0.08, 0.48 + row * 0.32]);
+    for (let row = 0; row < 4; row++) {
+      for (const side of [-1, 1]) {
+        for (let col = 1; col <= 3; col++) {
+          arr.push([side * (0.28 + col * 0.22), 0.1, -0.05 + row * 0.26]);
+        }
       }
     }
     return arr;
@@ -139,170 +218,297 @@ function MiniatureEventVenue({
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Circular Floating Platform */}
-      <mesh receiveShadow position={[0, -0.06, 0]}>
-        <cylinderGeometry args={[1.65, 1.72, 0.14, 48]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.35} metalness={0.05} />
+      {/* Multi-tiered Circular White & Blush Pedestal Base */}
+      <mesh receiveShadow position={[0, -0.18, 0]}>
+        <cylinderGeometry args={[2.55, 2.65, 0.14, 64]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.25} metalness={0.08} />
       </mesh>
-      <mesh position={[0, -0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.58, 1.66, 48]} />
-        <meshStandardMaterial color="#FCE4ED" roughness={0.4} />
-      </mesh>
-
-      {/* Miniature Stage */}
-      <mesh castShadow receiveShadow position={[0, 0.12, -0.45]}>
-        <boxGeometry args={[1.5, 0.22, 0.72]} />
-        <meshStandardMaterial color="#FFF0F5" roughness={0.4} />
+      <mesh position={[0, -0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[2.42, 2.55, 64]} />
+        <meshStandardMaterial color="#F7D8E6" emissive="#E66A9D" emissiveIntensity={0.25} />
       </mesh>
 
-      {/* Rose & Lavender Stage Arch */}
-      <mesh castShadow position={[0, 0.52, -0.72]}>
-        <torusGeometry args={[0.58, 0.06, 16, 36, Math.PI]} />
-        <meshStandardMaterial color="#D85B91" emissive="#E66A9D" emissiveIntensity={0.2} roughness={0.3} />
+      <mesh receiveShadow position={[0, -0.05, 0]}>
+        <cylinderGeometry args={[2.3, 2.38, 0.14, 64]} />
+        <meshStandardMaterial color="#FFF8FA" roughness={0.28} metalness={0.05} />
       </mesh>
-      <mesh castShadow position={[0, 0.48, -0.66]}>
-        <torusGeometry args={[0.42, 0.04, 16, 32, Math.PI]} />
-        <meshStandardMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.2} roughness={0.3} />
+      <mesh receiveShadow position={[0, 0.06, 0]}>
+        <cylinderGeometry args={[2.08, 2.14, 0.1, 64]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.3} />
       </mesh>
 
-      {/* Decorative Stage Lights */}
-      {[-0.45, 0, 0.45].map((x, idx) => (
-        <mesh key={idx} position={[x, 0.35, -0.58]}>
-          <sphereGeometry args={[0.055, 16, 16]} />
-          <meshStandardMaterial color="#FFF5DF" emissive="#F5B971" emissiveIntensity={0.9} />
+      {/* Grand Stage at Back */}
+      <mesh castShadow receiveShadow position={[0, 0.18, -0.92]}>
+        <boxGeometry args={[1.9, 0.16, 0.85]} />
+        <meshStandardMaterial color="#FFF0F5" roughness={0.35} />
+      </mesh>
+      <mesh castShadow receiveShadow position={[0, 0.11, -0.45]}>
+        <boxGeometry args={[1.65, 0.06, 0.22]} />
+        <meshStandardMaterial color="#FCE4ED" roughness={0.35} />
+      </mesh>
+
+      {/* Stage Backdrop Arch & Glowing Star */}
+      <mesh castShadow position={[0, 0.72, -1.25]}>
+        <torusGeometry args={[0.74, 0.075, 16, 40, Math.PI]} />
+        <meshStandardMaterial color="#D85B91" emissive="#E66A9D" emissiveIntensity={0.25} roughness={0.25} />
+      </mesh>
+      <mesh castShadow position={[0, 0.68, -1.18]}>
+        <torusGeometry args={[0.56, 0.05, 16, 36, Math.PI]} />
+        <meshStandardMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.25} roughness={0.25} />
+      </mesh>
+
+      {/* Overhead Lighting Truss */}
+      <mesh position={[0, 1.32, -1.05]}>
+        <boxGeometry args={[2.1, 0.05, 0.05]} />
+        <meshStandardMaterial color="#756B78" metalness={0.6} roughness={0.3} />
+      </mesh>
+      {[-0.95, 0.95].map((x, idx) => (
+        <mesh key={idx} position={[x, 0.72, -1.05]}>
+          <cylinderGeometry args={[0.03, 0.03, 1.2, 8]} />
+          <meshStandardMaterial color="#756B78" metalness={0.6} roughness={0.3} />
+        </mesh>
+      ))}
+      {[-0.6, -0.2, 0.2, 0.6].map((x, idx) => (
+        <mesh key={idx} position={[x, 1.25, -1.02]}>
+          <sphereGeometry args={[0.05, 12, 12]} />
+          <meshStandardMaterial color="#FFF5DF" emissive="#F5B971" emissiveIntensity={1.2} />
         </mesh>
       ))}
 
-      {/* Seating Arrangement */}
-      {seats.map((pos, idx) => (
-        <mesh key={idx} castShadow position={pos}>
-          <boxGeometry args={[0.2, 0.1, 0.18]} />
-          <meshStandardMaterial color={idx % 2 === 0 ? '#EEE7FA' : '#FCE4ED'} roughness={0.5} />
+      {/* Central Glowing Star Emblem */}
+      <mesh ref={starRef} position={[0, 0.64, -1.15]}>
+        <octahedronGeometry args={[0.18, 0]} />
+        <meshStandardMaterial color="#FFFFFF" emissive="#E66A9D" emissiveIntensity={0.9} />
+      </mesh>
+
+      {/* Speaker Stacks */}
+      {[-0.82, 0.82].map((x, idx) => (
+        <mesh key={idx} castShadow position={[x, 0.38, -0.78]}>
+          <boxGeometry args={[0.18, 0.34, 0.18]} />
+          <meshStandardMaterial color="#342B3A" roughness={0.4} />
         </mesh>
       ))}
+
+      {/* Pink Carpet Aisle */}
+      <mesh receiveShadow position={[0, 0.115, 0.45]}>
+        <boxGeometry args={[0.38, 0.015, 1.65]} />
+        <meshStandardMaterial color="#E66A9D" roughness={0.45} />
+      </mesh>
+
+      {/* Detailed Seating Rows */}
+      {chairPositions.map((pos, idx) => (
+        <DetailedChair key={idx} position={pos} />
+      ))}
+
+      {/* Banquet Tables on Flanks */}
+      <BanquetTable position={[-1.42, 0.1, 0.55]} />
+      <BanquetTable position={[1.42, 0.1, 0.55]} />
+
+      {/* Side Decorative Floral Arches */}
+      {[-1.55, 1.55].map((x, idx) => (
+        <mesh key={idx} position={[x, 0.36, -0.15]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.32, 0.035, 12, 24, Math.PI]} />
+          <meshStandardMaterial color="#D85B91" emissive="#FCE4ED" emissiveIntensity={0.3} />
+        </mesh>
+      ))}
+
+      {/* Blossom Trees & Planters */}
+      <BlossomTree position={[-1.38, 0.1, -0.65]} leafColor="#F7B2CE" />
+      <BlossomTree position={[1.38, 0.1, -0.65]} leafColor="#D9CCF2" />
+      <BlossomTree position={[-1.68, 0.1, 0.05]} leafColor="#BCE3C5" />
+      <BlossomTree position={[1.68, 0.1, 0.05]} leafColor="#BCE3C5" />
 
       {/* Auditing Scanning Ring */}
       {isAuditing && (
         <mesh ref={scanRingRef} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.45, 0.025, 12, 48]} />
-          <meshStandardMaterial color="#E89B6D" emissive="#AD761D" emissiveIntensity={1.1} />
+          <torusGeometry args={[2.18, 0.03, 12, 64]} />
+          <meshStandardMaterial color="#E89B6D" emissive="#AD761D" emissiveIntensity={1.2} />
         </mesh>
       )}
 
-      {/* Final Validation Ring */}
+      {/* Final Validation Emerald Ring */}
       {isValidated && (
-        <mesh position={[0, 0.04, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.76, 0.035, 16, 64]} />
-          <meshStandardMaterial color="#218653" emissive="#218653" emissiveIntensity={0.85} />
+        <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[2.35, 0.04, 16, 64]} />
+          <meshStandardMaterial color="#218653" emissive="#218653" emissiveIntensity={0.95} />
         </mesh>
       )}
+
+      {/* Front EventPilot AI Plaque */}
+      <Html position={[0, -0.02, 2.48]} center distanceFactor={8}>
+        <div className="pointer-events-none whitespace-nowrap rounded-2xl border border-[#F0E3EA] bg-white/95 px-4 py-1.5 text-center shadow-md">
+          <div className="text-xs font-extrabold tracking-tight text-[#342B3A]">
+            EventPilot <span className="text-[#D85B91]">AI</span>
+          </div>
+          <div className="text-[9px] font-medium text-[#756B78]">
+            Three Agents. One Verified Event Plan.
+          </div>
+        </div>
+      </Html>
     </group>
   );
 }
 
-function AgentCompanion({
+function DetailedAgentCompanion({
   position,
-  label,
-  color,
-  emissive,
+  name,
+  role,
+  statusText,
+  accentColor,
+  tintColor,
   active,
   validated,
   variant,
   onHover,
 }: {
   position: THREE.Vector3;
-  label: string;
-  color: string;
-  emissive: string;
+  name: string;
+  role: string;
+  statusText: string;
+  accentColor: string;
+  tintColor: string;
   active: boolean;
   validated: boolean;
-  variant: 'brain' | 'workhorse' | 'shield';
+  variant: 'mastermind' | 'workhorse' | 'auditor';
   onHover: (name: string | null) => void;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
+  const bodyRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    if (groupRef.current) {
-      groupRef.current.rotation.y = t * (active ? 1.1 : 0.35);
-      const targetScale = hovered ? 1.12 : active ? 1.08 : 1;
-      groupRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
+    if (bodyRef.current) {
+      bodyRef.current.rotation.y = Math.sin(t * 0.7) * 0.22;
+      const targetScale = hovered ? 1.09 : active ? 1.06 : 1;
+      bodyRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
     }
     if (ringRef.current) {
-      ringRef.current.rotation.z = t * (active ? 1.6 : 0.4);
+      ringRef.current.rotation.z = t * (active ? 1.5 : 0.45);
     }
   });
 
-  const intensity = active || validated ? 0.55 : hovered ? 0.35 : 0.12;
+  const glow = active || validated ? 0.6 : hovered ? 0.35 : 0.15;
 
   return (
-    <Float speed={active ? 2.6 : 1.4} rotationIntensity={0.15} floatIntensity={0.35}>
+    <Float speed={active ? 2.6 : 1.5} rotationIntensity={0.1} floatIntensity={0.28}>
       <group
         position={position}
         onPointerOver={() => {
           setHovered(true);
-          onHover(label);
+          onHover(name);
         }}
         onPointerOut={() => {
           setHovered(false);
           onHover(null);
         }}
       >
-        <group ref={groupRef}>
-          {variant === 'brain' && (
-            <mesh castShadow>
-              <icosahedronGeometry args={[0.38, 1]} />
-              <meshStandardMaterial
-                color={color}
-                emissive={emissive}
-                emissiveIntensity={intensity}
-                roughness={0.25}
-                metalness={0.15}
-              />
+        <group ref={bodyRef}>
+          {/* Smooth White Rounded Body */}
+          <mesh castShadow position={[0, -0.18, 0]}>
+            <cylinderGeometry args={[0.25, 0.2, 0.36, 24]} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.25} metalness={0.05} />
+          </mesh>
+
+          {/* Smooth White Rounded Head */}
+          <mesh castShadow position={[0, 0.18, 0]}>
+            <sphereGeometry args={[0.3, 24, 24]} />
+            <meshStandardMaterial color="#FFFFFF" roughness={0.22} metalness={0.05} />
+          </mesh>
+
+          {/* Glossy Dark Visor */}
+          <mesh position={[0, 0.18, 0.21]}>
+            <boxGeometry args={[0.36, 0.22, 0.14]} />
+            <meshStandardMaterial color="#251F2D" roughness={0.15} metalness={0.3} />
+          </mesh>
+
+          {/* Happy Glowing Eyes */}
+          {[-0.08, 0.08].map((x, idx) => (
+            <mesh key={idx} position={[x, 0.19, 0.285]}>
+              <sphereGeometry args={[0.032, 12, 12]} />
+              <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.6} />
             </mesh>
+          ))}
+
+          {/* Colored Earpieces */}
+          {[-0.3, 0.3].map((x, idx) => (
+            <mesh key={idx} position={[x, 0.18, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.09, 0.09, 0.07, 16]} />
+              <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={glow} />
+            </mesh>
+          ))}
+
+          {/* Unique Agent Accessory */}
+          {variant === 'mastermind' && (
+            <>
+              {/* Mini Crown */}
+              <mesh position={[0, 0.51, 0]}>
+                <coneGeometry args={[0.12, 0.16, 5]} />
+                <meshStandardMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.45} />
+              </mesh>
+              {/* Floating Schedule Tablet */}
+              <mesh position={[0.42, 0.02, 0.2]} rotation={[0, -0.3, 0]}>
+                <boxGeometry args={[0.28, 0.22, 0.03]} />
+                <meshStandardMaterial color={tintColor} emissive={accentColor} emissiveIntensity={0.35} transparent opacity={0.9} />
+              </mesh>
+            </>
           )}
+
           {variant === 'workhorse' && (
-            <mesh castShadow>
-              <octahedronGeometry args={[0.4, 1]} />
-              <meshStandardMaterial
-                color={color}
-                emissive={emissive}
-                emissiveIntensity={intensity}
-                roughness={0.25}
-                metalness={0.18}
-              />
-            </mesh>
+            <>
+              {/* Chest Emblem */}
+              <mesh position={[0, -0.15, 0.23]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.08, 0.025, 8, 16]} />
+                <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.5} />
+              </mesh>
+              {/* Floating Budget Chart Tablet */}
+              <mesh position={[0.42, 0.02, 0.2]} rotation={[0, -0.3, 0]}>
+                <boxGeometry args={[0.28, 0.22, 0.03]} />
+                <meshStandardMaterial color={tintColor} emissive={accentColor} emissiveIntensity={0.35} transparent opacity={0.9} />
+              </mesh>
+            </>
           )}
-          {variant === 'shield' && (
-            <mesh castShadow>
-              <cylinderGeometry args={[0.36, 0.24, 0.52, 6]} />
-              <meshStandardMaterial
-                color={color}
-                emissive={emissive}
-                emissiveIntensity={intensity}
-                roughness={0.28}
-                metalness={0.15}
-              />
-            </mesh>
+
+          {variant === 'auditor' && (
+            <>
+              {/* Chest Shield */}
+              <mesh position={[0, -0.15, 0.23]}>
+                <cylinderGeometry args={[0.09, 0.05, 0.12, 6]} />
+                <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.5} />
+              </mesh>
+              {/* Floating Magnifying Glass */}
+              <group position={[-0.4, 0.08, 0.2]} rotation={[0, 0.3, 0.3]}>
+                <mesh>
+                  <torusGeometry args={[0.1, 0.022, 12, 24]} />
+                  <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.6} />
+                </mesh>
+                <mesh position={[0, -0.16, 0]}>
+                  <cylinderGeometry args={[0.018, 0.018, 0.16, 8]} />
+                  <meshStandardMaterial color="#756B78" />
+                </mesh>
+              </group>
+            </>
           )}
         </group>
 
-        {/* Orbiting Halo */}
-        <mesh ref={ringRef} rotation={[Math.PI / 3, 0, 0]}>
-          <torusGeometry args={[0.56, 0.02, 12, 36]} />
+        {/* Orbiting Ring */}
+        <mesh ref={ringRef} rotation={[Math.PI / 2.6, 0, 0]}>
+          <torusGeometry args={[0.52, 0.022, 12, 40]} />
           <meshStandardMaterial
-            color={emissive}
-            emissive={emissive}
-            emissiveIntensity={active ? 0.8 : 0.2}
+            color={accentColor}
+            emissive={accentColor}
+            emissiveIntensity={active ? 0.9 : 0.25}
           />
         </mesh>
 
-        {/* Clean SaaS Label */}
-        <Html position={[0, -0.68, 0]} center distanceFactor={8}>
-          <div className="pointer-events-none whitespace-nowrap rounded-full border border-[#F0E3EA] bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-[#342B3A] shadow-xs">
-            {label}
+        {/* Floating Speech & Role Pill */}
+        <Html position={[0, 0.85, 0]} center distanceFactor={8}>
+          <div className="pointer-events-none w-44 rounded-2xl border border-[#F0E3EA] bg-white/95 p-2 text-center shadow-md">
+            <div className="text-[11px] font-bold text-[#342B3A]">{name}</div>
+            <div className="text-[9px] font-semibold" style={{ color: accentColor }}>
+              {role}
+            </div>
+            <div className="mt-1 truncate text-[9px] text-[#756B78]">{statusText}</div>
           </div>
         </Html>
       </group>
@@ -316,6 +522,9 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
     mastermindStatus,
     workhorseStatus,
     auditorStatus,
+    mastermindTask,
+    workhorseTask,
+    auditorTask,
     isValidated,
     lastRevisionTarget,
     onHoverAgent,
@@ -330,60 +539,74 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
   return (
     <>
       <color attach="background" args={['#FFF8FA']} />
-      <ambientLight intensity={0.95} />
-      <hemisphereLight args={['#FFFFFF', '#FCE4ED', 0.8]} />
+      <ambientLight intensity={1.0} />
+      <hemisphereLight args={['#FFFFFF', '#FCE4ED', 0.85]} />
       <directionalLight
         castShadow
-        position={[4, 7, 5]}
-        intensity={1.15}
+        position={[5, 8, 5]}
+        intensity={1.2}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[-3, 3, 2]} intensity={0.5} color="#EEE7FA" />
-      <pointLight position={[3, 3, 2]} intensity={0.5} color="#FCE4ED" />
+      <pointLight position={[-3.5, 3.5, 2]} intensity={0.55} color="#EEE7FA" />
+      <pointLight position={[3.5, 3.5, 2]} intensity={0.55} color="#FCE4ED" />
 
-      <MiniatureEventVenue isAuditing={isAuditorActive} isValidated={isValidated} />
+      <DetailedEventVenue isAuditing={isAuditorActive} isValidated={isValidated} />
 
-      {/* Three 3D Agent Companions */}
-      <AgentCompanion
+      {/* Outer Translucent Orbital Ring */}
+      <mesh position={[0, 0.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[2.95, 0.018, 12, 72]} />
+        <meshStandardMaterial color="#E8DCFA" emissive="#E66A9D" emissiveIntensity={0.2} transparent opacity={0.7} />
+      </mesh>
+
+      {/* Mastermind (Top Center) */}
+      <DetailedAgentCompanion
         position={POS_MASTERMIND}
-        label="Mastermind"
-        color="#EEE7FA"
-        emissive="#9274C9"
+        name="Mastermind"
+        role="Your Event Strategist"
+        statusText={mastermindTask || 'Planning the schedule...'}
+        accentColor="#9274C9"
+        tintColor="#EEE7FA"
         active={isMastermindActive}
         validated={isValidated}
-        variant="brain"
+        variant="mastermind"
         onHover={onHoverAgent}
       />
 
-      <AgentCompanion
+      {/* Workhorse (Left) */}
+      <DetailedAgentCompanion
         position={POS_WORKHORSE}
-        label="Workhorse"
-        color="#FCE4ED"
-        emissive="#D85B91"
+        name="Workhorse"
+        role="Your Execution Manager"
+        statusText={workhorseTask || 'Allocating budget & checklist...'}
+        accentColor="#D85B91"
+        tintColor="#FCE4ED"
         active={isWorkhorseActive}
         validated={isValidated}
         variant="workhorse"
         onHover={onHoverAgent}
       />
 
-      <AgentCompanion
+      {/* Devil's Advocate (Right) */}
+      <DetailedAgentCompanion
         position={POS_AUDITOR}
-        label="Devil's Advocate"
-        color="#FFF5DF"
-        emissive="#E89B6D"
+        name="Devil's Advocate"
+        role="Your Quality Checker"
+        statusText={auditorTask || 'Reviewing for risks...'}
+        accentColor="#E89B6D"
+        tintColor="#FFF5DF"
         active={isAuditorActive}
         validated={isValidated}
-        variant="shield"
+        variant="auditor"
         onHover={onHoverAgent}
       />
 
-      {/* Animated Connection Paths & Traveling Particles */}
+      {/* Animated Connection Arcs & Traveling Particles */}
       <ConnectionArc from={POS_MASTERMIND} to={POS_VENUE} color="#9274C9" active={isMastermindActive} />
       <TravelingParticle from={POS_MASTERMIND} to={POS_VENUE} color="#9274C9" active={isMastermindActive} />
 
       <ConnectionArc from={POS_WORKHORSE} to={POS_VENUE} color="#D85B91" active={isWorkhorseActive} />
-      <TravelingParticle from={POS_WORKHORSE} to={POS_VENUE} color="#D85B91" active={isWorkhorseActive} offset={0.3} />
+      <TravelingParticle from={POS_WORKHORSE} to={POS_VENUE} color="#D85B91" active={isWorkhorseActive} offset={0.35} />
 
       <ConnectionArc
         from={POS_AUDITOR}
@@ -399,13 +622,13 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
         speed={1.05}
       />
 
-      <ContactShadows position={[0, -0.14, 0]} opacity={0.22} scale={10} blur={2.4} far={4} />
+      <ContactShadows position={[0, -0.25, 0]} opacity={0.22} scale={12} blur={2.4} far={4} />
       <OrbitControls
         enableZoom={false}
         enablePan={false}
         autoRotate={!isMastermindActive && !isWorkhorseActive && !isAuditorActive}
-        autoRotateSpeed={0.55}
-        minPolarAngle={Math.PI / 4}
+        autoRotateSpeed={0.45}
+        minPolarAngle={Math.PI / 4.2}
         maxPolarAngle={Math.PI / 2.25}
       />
     </>
@@ -432,20 +655,20 @@ export const EventPilotUniverse: React.FC<EventPilotUniverseProps> = (props) => 
     <div className="flex h-full flex-col items-center justify-center rounded-3xl bg-[#FFF8FA] p-6 text-center">
       <div className="text-sm font-bold text-[#342B3A]">The EventPilot Universe</div>
       <p className="mt-1 max-w-sm text-xs text-[#756B78]">
-        Mastermind (Lavender), Workhorse (Rose), and Devil&apos;s Advocate (Peach) are collaborating around your event plan.
+        Mastermind (Lavender), Workhorse (Rose), and Devil&apos;s Advocate (Peach) are collaborating around your event venue.
       </p>
     </div>
   );
 
   return (
-    <div className="relative h-72 w-full overflow-hidden rounded-3xl border border-[#F0E3EA] bg-[#FFF8FA] sm:h-80">
+    <div className="relative h-96 w-full overflow-hidden rounded-3xl border border-[#F0E3EA] bg-[#FFF8FA] shadow-xs sm:h-[460px]">
       <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-[#F0E3EA] bg-white/90 px-3.5 py-1 text-xs font-semibold text-[#342B3A] shadow-xs">
         <span className="h-2 w-2 rounded-full bg-[#D85B91]" />
-        The EventPilot Universe (Interactive 3D)
+        The EventPilot Universe (Drag to Orbit)
       </div>
 
       {hoveredAgent && (
-        <div className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#B94D7A] shadow-xs">
+        <div className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-white/95 px-3.5 py-1 text-xs font-semibold text-[#B94D7A] shadow-xs">
           Inspecting: {hoveredAgent}
         </div>
       )}
@@ -457,7 +680,7 @@ export const EventPilotUniverse: React.FC<EventPilotUniverseProps> = (props) => 
           <Canvas
             shadows
             dpr={[1, 1.75]}
-            camera={{ position: [0, 2.8, 6.2], fov: 42 }}
+            camera={{ position: [0, 3.3, 7.6], fov: 42 }}
             frameloop={reducedMotion ? 'demand' : 'always'}
           >
             <UniverseScene {...props} onHoverAgent={setHoveredAgent} />

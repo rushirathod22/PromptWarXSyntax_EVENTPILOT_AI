@@ -235,6 +235,9 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
           mastermindStatus={agentStates.mastermind.status}
           workhorseStatus={agentStates.workhorse.status}
           auditorStatus={agentStates.devils_advocate.status}
+          mastermindTask={agentStates.mastermind.task}
+          workhorseTask={agentStates.workhorse.task}
+          auditorTask={agentStates.devils_advocate.task}
           isValidated={plan?.finalStatus === 'VALIDATED'}
           lastRevisionTarget={
             lastHandoff?.from === 'devils_advocate' &&
