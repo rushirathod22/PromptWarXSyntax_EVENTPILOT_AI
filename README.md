@@ -191,6 +191,23 @@ Responsibilities:
 
 ---
 
+# 4.1 What Makes Every Step Unique (Step-by-Step)
+
+| Step | What Happens | What Makes It Unique |
+|---|---|---|
+| **Step 1 — Event Basics & Date Engine** | User enters Event Type, Date, Guests, Budget, and City. | Live OpenStreetMap Nominatim city autocomplete + Date-Aware Engine (`normal`, `accelerated`, `rapid-execution`) computed from runtime date. |
+| **Step 2 — Real City Venue Picker** | Wizard automatically fetches real venues in the chosen city. | Queries OpenStreetMap Overpass mirrors with Gemini INR cost estimates; selecting a venue locks its real estimated cost into the budget. |
+| **Step 3 — Visual Theme & Decor** | User picks a visual theme, quality tier, and 11 decor elements. | Real-time itemization of stage, backdrop, lighting, and floral elements instead of generic decor percentages. |
+| **Step 4 — Catering & Dietary Planner** | User configures Veg/Non-Veg, service style, courses, and allergies. | Calculates per-plate INR estimates scaled to exact guest count and passes dietary constraints to Workhorse & Mastermind. |
+| **Step 5 — Services & Support Matrix** | User marks 15 services as *Required*, *Optional*, *Skip*, or *Recommend*. | Preserves mandatory safety/first-aid items while letting optional add-ons be negotiated if budget is tight. |
+| **Step 6 — Gemini Budget Calibration** | `/api/consultation/estimate` calibrates all 13 cost categories. | **Intelligent Budget Negotiation**: shows exact INR shortfall and one-click client-approved alternatives instead of silently downgrading quality. |
+| **Step 7 — Live 3-Agent SSE & 3D Workspace** | `/api/plan/stream` streams Mastermind → Workhorse → Devil's Advocate. | Interactive **3D EventPilot Universe** (`Three.js` + `React Three Fiber`) animates in sync with real backend SSE agent states & handoffs. |
+| **Step 8 — Deterministic Validation Gate** | TypeScript validators check math, dates, overlaps, and DAG dependencies. | Never trusts LLM arithmetic alone — `VALIDATED` is awarded only when all deterministic checks pass. |
+| **Step 9 — EventPilot Local + Leaflet Map** | Real business discovery + interactive **Leaflet** map + `Select & Audit Budget`. | Selecting a local partner updates the budget category, preserves the previous plan, and triggers Devil's Advocate to re-audit. |
+| **Step 10 — Crisis Lab & Executive Report** | Stress-tests 20% budget cut, rain, or +20% guest surge + PDF/Print report. | Preserves the original verified plan untouched while comparing hypothetical scenarios side by side. |
+
+---
+
 # 5. Application Features
 
 ## 5.1 Overview (Command Center + 3D EventPilot Universe)

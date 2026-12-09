@@ -115,6 +115,18 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
   const [venuesError, setVenuesError] = useState<string | null>(null);
   const [lastFetchedVenueKey, setLastFetchedVenueKey] = useState<string>('');
 
+  // Gemini live budget calibration in Step 6
+  const [geminiEstimate, setGeminiEstimate] = useState<{
+    lines: ReturnType<typeof estimateRealisticBudget>['lines'];
+    totalEstimated: number;
+    remainingBudget: number;
+    costPerGuest: number;
+    shortfall: number;
+    alternatives: ReturnType<typeof estimateRealisticBudget>['alternatives'];
+    calibrationNote?: string;
+  } | null>(null);
+  const [calibrating, setCalibrating] = useState(false);
+
   useEffect(() => {
     checkApiHealth().then((h) => {
       setHealth(h);
@@ -215,7 +227,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
   const canLaunch =
     isEventTypeValid && dateIntel.isValid && isBudgetValid && isGuestsValid && !isRunning;
 
-  const budgetEstimate = useMemo(
+  const localBudgetEstimate = useMemo(
     () =>
       estimateRealisticBudget({
         guestCount: isGuestsValid ? guestCount : 100,
@@ -224,6 +236,42 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
       }),
     [guestCount, isGuestsValid, budget, isBudgetValid, consultation]
   );
+
+  const budgetEstimate = geminiEstimate ?? localBudgetEstimate;
+
+  const handleCalibrateWithGemini = async () => {
+    setCalibrating(true);
+    try {
+      const res = await fetch('/api/consultation/estimate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventType: eventType || 'Event',
+          guestCount: isGuestsValid ? guestCount : 100,
+          userBudget: isBudgetValid ? budget : 100000,
+          consultation,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.lines) && data.lines.length > 0) {
+          setGeminiEstimate(data);
+          setSavedNotice(data.calibrationNote || 'Refined cost estimates with Gemini AI.');
+          setTimeout(() => setSavedNotice(null), 2500);
+        }
+      }
+    } catch {
+      // keep local benchmark fallback
+    } finally {
+      setCalibrating(false);
+    }
+  };
+
+  useEffect(() => {
+    if (step === 6 && health?.geminiConfigured && !preferDemoMode && !geminiEstimate && !calibrating) {
+      handleCalibrateWithGemini();
+    }
+  }, [step, health?.geminiConfigured, preferDemoMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSaveProgress = () => {
     try {
@@ -259,6 +307,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
   };
 
   const handleApplyAlternative = (altId: string, targetCategory: string, newVal: string) => {
+    setGeminiEstimate(null);
     setConsultation((prev) => {
       if (targetCategory === 'cateringQuality') {
         return { ...prev, cateringQuality: newVal as QualityTier };
@@ -1198,16 +1247,30 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-bold text-[#0F172A]">
-                      Provisional Cost Estimate Preview (Planning Estimates)
+                      {geminiEstimate ? 'Gemini-Calibrated Cost Estimate' : 'Provisional Cost Estimate Preview'}
                     </h2>
                     <p className="text-xs text-[#64748B]">
-                      Calculated from your selected venue, catering tier, decor elements & services — not verified vendor quotes.
+                      {geminiEstimate?.calibrationNote ||
+                        'Calculated from your selected venue, catering tier, decor elements & services — not verified vendor quotes.'}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <div className="text-xs text-[#64748B]">Est. Total / Per Guest</div>
-                    <div className={cn('text-lg font-extrabold', budgetEstimate.shortfall > 0 ? 'text-[#C34B55]' : 'text-[#218653]')}>
-                      {formatINR(budgetEstimate.totalEstimated)} ({formatINR(budgetEstimate.costPerGuest)}/guest)
+                  <div className="flex items-center gap-3">
+                    {health?.geminiConfigured && (
+                      <button
+                        type="button"
+                        disabled={calibrating}
+                        onClick={handleCalibrateWithGemini}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-1.5 text-xs font-semibold text-[#6366F1] hover:brightness-95 disabled:opacity-50"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {calibrating ? 'Calibrating...' : 'Refine with Gemini AI'}
+                      </button>
+                    )}
+                    <div className="text-right">
+                      <div className="text-xs text-[#64748B]">Est. Total / Per Guest</div>
+                      <div className={cn('text-lg font-extrabold', budgetEstimate.shortfall > 0 ? 'text-[#C34B55]' : 'text-[#218653]')}>
+                        {formatINR(budgetEstimate.totalEstimated)} ({formatINR(budgetEstimate.costPerGuest)}/guest)
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -140,22 +140,38 @@ export async function discoverLocalVendors({
     .map((f) => `node${f}(around:${radiusMeters},${centerLat},${centerLon});way${f}(around:${radiusMeters},${centerLat},${centerLon});`)
     .join('\n');
 
-  const overpassQuery = `[out:json][timeout:20];(\n${unionClauses}\n);out center 25;`;
+  const overpassQuery = `[out:json][timeout:15];(\n${unionClauses}\n);out center 25;`;
 
-  const ovRes = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': 'EventPilotAI/1.0',
-    },
-    body: `data=${encodeURIComponent(overpassQuery)}`,
-  });
+  const overpassMirrors = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://lz4.overpass-api.de/api/interpreter',
+  ];
 
-  if (!ovRes.ok) {
-    throw new Error(`OpenStreetMap Overpass API returned ${ovRes.status}. Please retry.`);
+  let ovData = null;
+  for (const mirror of overpassMirrors) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      const ovRes = await fetch(mirror, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'EventPilotAI/1.0',
+        },
+        body: `data=${encodeURIComponent(overpassQuery)}`,
+      });
+      clearTimeout(timer);
+      if (ovRes.ok) {
+        ovData = await ovRes.json();
+        break;
+      }
+    } catch {
+      // try next mirror
+    }
   }
 
-  const ovData = await ovRes.json();
   const elements = Array.isArray(ovData?.elements) ? ovData.elements : [];
 
   const matchedBudget = matchBudgetCategory(category, budgetCategories);

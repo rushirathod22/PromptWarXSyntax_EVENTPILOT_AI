@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { callGeminiJSON } from './agents/geminiClient.mjs';
 import { executeBackendOrchestration } from './orchestrator.mjs';
 import { discoverLocalVendors, suggestLocations } from './vendors/vendorDiscovery.mjs';
+import { calibrateConsultationBudgetWithGemini } from './consultationAdvisor.mjs';
 
 dotenv.config();
 
@@ -98,6 +99,31 @@ app.post('/api/plan/stream', async (req, res) => {
       message: err instanceof Error ? err.message : 'Backend orchestration failed.',
     });
     res.end();
+  }
+});
+
+// Gemini city-aware budget calibration for 6-step consultation
+app.post('/api/consultation/estimate', async (req, res) => {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return res.status(503).json({ error: 'AI_UNAVAILABLE', message: 'GEMINI_API_KEY is not configured.' });
+  }
+  const { eventType, guestCount, userBudget, consultation } = req.body ?? {};
+  try {
+    const result = await calibrateConsultationBudgetWithGemini({
+      apiKey,
+      model: GEMINI_MODEL,
+      eventType: eventType || 'Event',
+      guestCount: Number(guestCount) || 100,
+      userBudget: Number(userBudget) || 100000,
+      consultation: consultation || {},
+    });
+    return res.json(result);
+  } catch (err) {
+    return res.status(err?.status || 502).json({
+      error: err?.code || 'CALIBRATION_ERROR',
+      message: err instanceof Error ? err.message : 'Failed to calibrate consultation budget.',
+    });
   }
 });
 

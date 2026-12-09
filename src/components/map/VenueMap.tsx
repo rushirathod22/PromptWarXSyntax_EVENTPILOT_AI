@@ -26,7 +26,6 @@ export const VenueMap: React.FC<VenueMapProps> = ({
     const el = containerRef.current;
     if (!el) return;
 
-    // Clean up existing instance before re-initializing
     if (mapRef.current) {
       mapRef.current.remove();
       mapRef.current = null;
@@ -39,13 +38,12 @@ export const VenueMap: React.FC<VenueMapProps> = ({
     });
     mapRef.current = map;
 
-    // CartoDB Voyager light tiles (clean white/sky aesthetic, reliable CORS)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    // Standard OpenStreetMap tiles (most reliable globally)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(map);
 
-    // City center marker
     L.circleMarker([center.lat, center.lon], {
       radius: 8,
       color: '#6366F1',
@@ -89,16 +87,22 @@ export const VenueMap: React.FC<VenueMapProps> = ({
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
     }
 
-    // Ensure proper sizing if rendered inside animated containers
-    setTimeout(() => {
-      map.invalidateSize();
-    }, 150);
+    const t1 = setTimeout(() => map.invalidateSize(), 150);
+    const t2 = setTimeout(() => map.invalidateSize(), 500);
 
     return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
       map.remove();
       mapRef.current = null;
     };
   }, [center.lat, center.lon, vendors, selectedVendorId, onSelectVendor]);
 
-  return <div ref={containerRef} className={`w-full ${heightClass} z-0`} />;
+  return (
+    <div
+      ref={containerRef}
+      style={{ minHeight: '288px', width: '100%' }}
+      className={`relative z-0 w-full ${heightClass}`}
+    />
+  );
 };
