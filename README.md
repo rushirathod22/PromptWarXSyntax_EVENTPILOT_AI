@@ -208,41 +208,47 @@ Responsibilities:
 
 ---
 
-# 5. Application Features
+# 5. Planning Workspace & Application Walkthrough
+
+Once you complete the **6-Step Guided Client Consultation** (Event Basics → Real City Venue Picker → Decor & Theme → Catering → Services → Gemini Budget Calibration), the **Planning Workspace** opens with 8 dedicated sections in the sidebar:
 
 ## 5.1 Overview (Command Center + 3D EventPilot Universe)
 - Interactive 3D **EventPilot Universe** (`Three.js` + `React Three Fiber`) showing the miniature event venue and three AI companions animated by real backend SSE states.
 - Top summary cards (**Event Overview**, **Planning Progress**, **Plan Validation**).
+- Horizontal 3-agent collaboration cards (**Mastermind**, **Workhorse**, **Devil's Advocate**) with animated curved handoff connectors.
 - Live plain-language timeline (*"What is happening with your event?"*) with expandable technical details.
 
-## 5.2 Guided 6-Step Client Consultation Wizard
-- **Step 1:** Event Basics (4 mandatory inputs + times, city autocomplete, locality/PIN, setting).
-- **Step 2:** Venue Requirements + live city venue suggestions with budget lock-in.
-- **Step 3:** Decoration & Event Theme (visual theme cards, quality tiers, customizable elements).
-- **Step 4:** Catering & Food (dietary menu, buffet/plated, courses, allergies, quality tier).
-- **Step 5:** Services & Add-ons (15 selectable services with Required / Optional / Skip / Recommend).
-- **Step 6:** Budget & Launch (**13-Category Realistic Budget Preview** + **Intelligent Budget Negotiation** alternatives).
+## 5.2 Event Schedule
+- Chronological preparation timeline and event-day run of show (`HH:MM`, track/location, coordinator, indoor/outdoor tags).
+- Interactive filters (`All`, `Upcoming`, `Completed`, `High Priority`) and task completion toggles.
 
-## 5.3 Event Schedule
-- Chronological preparation timeline and event-day run of show with filters (`All`, `Upcoming`, `Completed`, `High Priority`) and interactive completion toggles.
+## 5.3 Budget Planner
+- Donut chart and horizontal category share bars in Indian Rupee formatting (`₹1,00,000`).
+- Displays Total Budget, Allocated, Remaining Buffer, Cost per Guest, and **before-and-after Reality-Check comparisons** when Devil's Advocate requests a revision.
 
-## 5.4 Budget Planner
-- Donut chart and horizontal category share bars in INR (`₹1,00,000` Indian numbering), cost per guest, remaining buffer, and before-and-after Reality-Check comparisons.
+## 5.4 Smart Checklist
+- Actionable tasks grouped into *Before the Event*, *Event Day*, and *After the Event*.
+- Status and priority filters, animated completion progress bar, human-confirmation flags, and a **WhatsApp & Email Vendor/Team Message Draft Generator**.
 
-## 5.5 Smart Checklist & Brief Generator
-- Grouped into *Before the Event*, *Event Day*, and *After the Event* with status/priority filters and a **WhatsApp & Email Vendor/Team Brief Generator**.
+## 5.5 Local Partners (EventPilot Local)
+- Live city autocomplete (`OpenStreetMap Nominatim`) and real-world business discovery (`OpenStreetMap Overpass API` across 9 vendor categories).
+- Interactive **Leaflet** map (`VenueMap.tsx`) plotting the search center and every discovered partner with distance and estimated INR cost popups.
+- Vendor cards with photos, addresses, contact/website links, Gemini city-aware budget compatibility badges, shortlist filtering, and **Select & Audit Budget** (updates the budget category, preserves the previous plan, and triggers Devil's Advocate to re-audit).
 
-## 5.6 EventPilot Local (Location-Aware Vendor Discovery)
-- Live city autocomplete (`OpenStreetMap Nominatim`), real business discovery (`OpenStreetMap Overpass API`), interactive **Leaflet** map (`VenueMap.tsx`), venue photos, Gemini city-aware budget estimates, shortlist filtering, and one-click **Select & Audit Budget** integration.
+## 5.6 Audit & Safety
+- Displays all 5 deterministic validation gates (*Budget*, *Date & Timeline*, *Schedule*, *Dependencies*, *Checklist*).
+- Severity-coded issues, expandable details, and round-by-round correction history explaining what was flagged and how it was fixed.
 
-## 5.7 Audit & Risk Report
-- Displays all 5 deterministic validation gates, severity-coded issues, expandable details, and round-by-round correction history.
+## 5.7 Crisis Simulator
+- Stress-tests your verified plan against **Budget drops by 20%**, **Unexpected rain**, and **Guest count increases by 20%**.
+- Clearly labelled as hypothetical scenarios while preserving the original plan untouched for side-by-side comparison.
 
-## 5.8 Crisis Simulator
-- Tests **20% Budget Reduction**, **Unexpected Rain Disruption**, and **20% Guest Count Surge** as clearly-labelled hypothetical scenarios while preserving the original plan.
+## 5.8 Final Event Plan
+- Executive report consolidating Event Overview, Itemized Budget table, Event-Day Run of Show, Preparation Timeline, Checklist, Resource Requirements, and Quality Assurance summary.
+- Includes **Download PDF**, **Print Plan**, **Copy Summary**, and validation-gated **Verified Event Plan** badge.
 
-## 5.9 Final Event Plan & Prompt Docs
-- Print/PDF-ready executive report (`window.print()`), Copy Summary, and an in-app **Prompt Docs** modal for judge inspection.
+## 5.9 Prompt Documentation
+- Accessible from the top bar (**Prompt Docs**) so judges can inspect the exact system instructions and JSON contracts for Mastermind, Workhorse, and Devil's Advocate.
 
 ---
 
