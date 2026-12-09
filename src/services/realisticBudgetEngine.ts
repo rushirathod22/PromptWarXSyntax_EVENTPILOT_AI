@@ -123,9 +123,11 @@ export function estimateRealisticBudget(params: {
   const venueExpected =
     consultation.venueMode === 'already_have'
       ? 0
-      : (VENUE_BASE_COST[consultation.venueType] ?? 20000) +
-        (consultation.acRequired ? 3000 : 0) +
-        (consultation.powerBackup ? 2500 : 0);
+      : consultation.selectedVenue?.estimatedCostINR
+        ? consultation.selectedVenue.estimatedCostINR
+        : (VENUE_BASE_COST[consultation.venueType] ?? 20000) +
+          (consultation.acRequired ? 3000 : 0) +
+          (consultation.powerBackup ? 2500 : 0);
 
   // 2. Catering
   const plateRate =
@@ -214,7 +216,11 @@ export function estimateRealisticBudget(params: {
     makeLine(
       'Venue rental',
       venueExpected,
-      consultation.venueMode === 'already_have' ? 'Client-owned venue' : `1 ${consultation.venueType}`,
+      consultation.venueMode === 'already_have'
+        ? 'Client-owned venue'
+        : consultation.selectedVenue
+          ? `Selected: ${consultation.selectedVenue.name}`
+          : `1 ${consultation.venueType}`,
       venueExpected,
       true
     ),

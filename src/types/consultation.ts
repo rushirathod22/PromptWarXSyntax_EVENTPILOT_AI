@@ -97,6 +97,15 @@ export interface ClientConsultation {
   // Step 2: Venue Requirements
   venueMode: 'already_have' | 'find_suitable' | 'recommend_best';
   venueType: string;
+  selectedVenue?: {
+    id: string;
+    name: string;
+    address: string;
+    distanceKm: number | null;
+    estimatedCostINR: number;
+    sourceUrl: string;
+    photoUrl?: string | null;
+  } | null;
   seatingArrangement: 'theatre' | 'banquet_rounds' | 'classroom' | 'mixed_lounge';
   acRequired: boolean;
   parkingRequired: boolean;

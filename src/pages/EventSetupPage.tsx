@@ -20,6 +20,9 @@ import {
   Music,
   Wallet,
   Wand2,
+  MapPin,
+  Search,
+  ExternalLink,
 } from 'lucide-react';
 import {
   PRESET_EVENT_TYPES,
@@ -29,6 +32,7 @@ import {
   ADDITIONAL_SERVICES,
   type ClientConsultation,
   type EventInput,
+  type LocalVendor,
   type QualityTier,
   type ServicePreference,
 } from '../types';
@@ -105,6 +109,12 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [preferDemoMode, setPreferDemoMode] = useState<boolean>(false);
 
+  // Live venue suggestions in Step 2
+  const [suggestedVenues, setSuggestedVenues] = useState<LocalVendor[]>([]);
+  const [venuesLoading, setVenuesLoading] = useState(false);
+  const [venuesError, setVenuesError] = useState<string | null>(null);
+  const [lastFetchedVenueKey, setLastFetchedVenueKey] = useState<string>('');
+
   useEffect(() => {
     checkApiHealth().then((h) => {
       setHealth(h);
@@ -153,6 +163,50 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
     selectedPreset === 'Custom Event' ? customEventName.trim() : selectedPreset;
   const budget = Number(budgetStr);
   const guestCount = Number(guestsStr);
+
+  const fetchSuggestedVenues = async (cityName: string, vType: string) => {
+    if (cityName.trim().length < 2) return;
+    setVenuesLoading(true);
+    setVenuesError(null);
+    const cat =
+      vType === 'Outdoor lawn' || vType === 'Farmhouse'
+        ? 'Outdoor lawns'
+        : vType === 'Banquet hall' || vType === 'Luxury hotel'
+          ? 'Banquet halls'
+          : 'Event venues';
+
+    try {
+      const res = await fetch('/api/vendors/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          location: cityName.trim(),
+          category: cat,
+          eventType: eventType || 'Event',
+          guestCount: Number(guestsStr) || 100,
+          budget: Number(budgetStr) || 100000,
+          budgetCategories: [{ category: 'Venue rental', estimatedAmount: Math.round((Number(budgetStr) || 100000) * 0.25) }],
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message || 'Could not fetch venues.');
+      setSuggestedVenues(Array.isArray(data?.vendors) ? data.vendors : []);
+      setLastFetchedVenueKey(`${cityName.trim().toLowerCase()}_${vType}`);
+    } catch (err) {
+      setVenuesError(err instanceof Error ? err.message : 'Unable to load venues.');
+    } finally {
+      setVenuesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (step === 2 && consultation.venueMode !== 'already_have' && consultation.city.trim().length >= 2) {
+      const key = `${consultation.city.trim().toLowerCase()}_${consultation.venueType}`;
+      if (key !== lastFetchedVenueKey && !venuesLoading) {
+        fetchSuggestedVenues(consultation.city, consultation.venueType);
+      }
+    }
+  }, [step, consultation.city, consultation.venueType, consultation.venueMode]); // eslint-disable-line react-hooks/exhaustive-deps
   const dateIntel = useMemo(() => analyzeEventDate(eventDate), [eventDate]);
 
   const isEventTypeValid = eventType.length >= 2;
@@ -601,6 +655,140 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
                   ))}
                 </div>
               </div>
+
+              {/* Live Venue Suggestions from City */}
+              {consultation.venueMode !== 'already_have' && (
+                <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
+                        <MapPin className="h-3.5 w-3.5 text-[#0284C7]" />
+                        {consultation.city.trim()
+                          ? `Suggested Real Venues in ${consultation.city}`
+                          : 'Enter a city in Step 1 (or below) to load real venues'}
+                      </div>
+                      <p className="text-[11px] text-[#64748B]">
+                        Select a venue to lock its estimated cost into your Event Budget.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={consultation.city}
+                        onChange={(e) => setConsultation({ ...consultation, city: e.target.value })}
+                        placeholder="City (e.g. Pune)"
+                        className="w-36 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs text-[#0F172A]"
+                      />
+                      <button
+                        type="button"
+                        disabled={venuesLoading || consultation.city.trim().length < 2}
+                        onClick={() => fetchSuggestedVenues(consultation.city, consultation.venueType)}
+                        className="inline-flex items-center gap-1 rounded-xl bg-[#0284C7] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                      >
+                        <Search className="h-3 w-3" />
+                        {venuesLoading ? 'Loading...' : 'Find Venues'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {consultation.selectedVenue && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#BBE7CE] bg-[#E8F8EF] px-3.5 py-2.5 text-xs">
+                      <div className="font-semibold text-[#218653]">
+                        Selected Venue: <strong>{consultation.selectedVenue.name}</strong> ({formatINR(consultation.selectedVenue.estimatedCostINR)} est.)
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setConsultation({ ...consultation, selectedVenue: null })}
+                        className="font-semibold text-[#0F172A] underline"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )}
+
+                  {venuesError && (
+                    <div className="mt-3 rounded-xl bg-[#FDECEC] p-2.5 text-xs text-[#C34B55]">
+                      {venuesError}
+                    </div>
+                  )}
+
+                  {suggestedVenues.length > 0 && (
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {suggestedVenues.slice(0, 6).map((v) => {
+                        const isSelected = consultation.selectedVenue?.id === v.id;
+                        const estCost = v.estimatedCostINR || Math.round((Number(budgetStr) || 100000) * 0.25);
+                        return (
+                          <div
+                            key={v.id}
+                            className={cn(
+                              'flex flex-col justify-between overflow-hidden rounded-2xl border bg-white transition',
+                              isSelected ? 'border-[#0284C7] ring-2 ring-[#0284C7]/30' : 'border-[#E2E8F0]'
+                            )}
+                          >
+                            <div>
+                              {v.photoUrl && (
+                                <img
+                                  src={v.photoUrl}
+                                  alt={v.name}
+                                  className="h-24 w-full object-cover"
+                                  loading="lazy"
+                                />
+                              )}
+                              <div className="p-3">
+                                <div className="flex items-start justify-between gap-1">
+                                  <div className="text-xs font-bold text-[#0F172A]">{v.name}</div>
+                                  <span className="shrink-0 rounded-full bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-semibold text-[#0369A1]">
+                                    {v.distanceKm !== null ? `${v.distanceKm} km` : 'Nearby'}
+                                  </span>
+                                </div>
+                                <div className="mt-0.5 truncate text-[11px] text-[#64748B]">{v.address}</div>
+                                <div className="mt-1.5 text-xs font-bold text-[#0284C7]">
+                                  Est. {formatINR(estCost)}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between border-t border-[#E2E8F0] px-3 py-2 text-[11px]">
+                              <a
+                                href={v.sourceUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-[#475569] hover:text-[#0284C7]"
+                              >
+                                Map <ExternalLink className="h-3 w-3" />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setConsultation({
+                                    ...consultation,
+                                    selectedVenue: {
+                                      id: v.id,
+                                      name: v.name,
+                                      address: v.address,
+                                      distanceKm: v.distanceKm,
+                                      estimatedCostINR: estCost,
+                                      sourceUrl: v.sourceUrl,
+                                      photoUrl: v.photoUrl,
+                                    },
+                                  })
+                                }
+                                className={cn(
+                                  'rounded-lg px-2.5 py-1 font-semibold',
+                                  isSelected
+                                    ? 'bg-[#218653] text-white'
+                                    : 'bg-[#E0F2FE] text-[#0369A1] hover:bg-[#BAE6FD]'
+                                )}
+                              >
+                                {isSelected ? 'Selected' : 'Select Venue'}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
