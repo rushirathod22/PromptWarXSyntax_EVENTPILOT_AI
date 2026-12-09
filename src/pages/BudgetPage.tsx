@@ -1,16 +1,5 @@
 import React from 'react';
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-} from 'recharts';
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { Wallet, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
 import type { OrchestrationResult } from '../types';
 import { formatINR, cn } from '../utils/formatters';
@@ -19,7 +8,7 @@ interface BudgetPageProps {
   plan: OrchestrationResult;
 }
 
-const CHART_COLORS = ['#8B5CF6', '#3B82F6', '#22D3EE', '#22C55E', '#F59E0B', '#EC4899', '#6366F1'];
+const CHART_COLORS = ['#D85B91', '#9274C9', '#E89B6D', '#E66A9D', '#B77BE8', '#F2B880', '#B94D7A'];
 
 export const BudgetPage: React.FC<BudgetPageProps> = ({ plan }) => {
   const { input, workhorse, validation, correctionHistory } = plan;
@@ -33,32 +22,34 @@ export const BudgetPage: React.FC<BudgetPageProps> = ({ plan }) => {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Budget Planner</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Deterministic INR allocation verified against your {formatINR(input.budget)} ceiling.
+          <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+            Your Event Budget
+          </h1>
+          <p className="mt-1 text-sm text-[#756B78]">
+            See where every rupee is going within your {formatINR(input.budget)} limit.
           </p>
         </div>
 
         <div
           className={cn(
-            'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold',
+            'inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold',
             validation.budgetValid
-              ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-300'
-              : 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+              ? 'bg-[#E8F8EF] text-[#218653]'
+              : 'bg-[#FDECEC] text-[#C34B55]'
           )}
         >
           {validation.budgetValid ? (
             <>
               <CheckCircle2 className="h-4 w-4" />
-              Within Budget Ceiling
+              Your budget is within the available limit
             </>
           ) : (
             <>
               <AlertTriangle className="h-4 w-4" />
-              Overrun Detected ({formatINR(validation.overrunAmount)})
+              Exceeds budget by {formatINR(validation.overrunAmount)}
             </>
           )}
         </div>
@@ -66,61 +57,65 @@ export const BudgetPage: React.FC<BudgetPageProps> = ({ plan }) => {
 
       {/* KPI Row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="glass-panel rounded-2xl p-5">
-          <div className="text-xs text-slate-400">Total Available Budget</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-white">{formatINR(input.budget)}</div>
+        <div className="saas-card rounded-3xl p-5">
+          <div className="text-xs font-semibold text-[#9B929E]">Total Budget</div>
+          <div className="mt-1.5 text-2xl font-bold text-[#342B3A]">{formatINR(input.budget)}</div>
         </div>
-        <div className="glass-panel rounded-2xl p-5">
-          <div className="text-xs text-slate-400">Allocated Budget</div>
-          <div className={cn('mt-1 font-mono text-2xl font-bold', validation.budgetValid ? 'text-blue-400' : 'text-rose-400')}>
+        <div className="saas-card rounded-3xl p-5">
+          <div className="text-xs font-semibold text-[#9B929E]">Allocated</div>
+          <div className={cn('mt-1.5 text-2xl font-bold', validation.budgetValid ? 'text-[#B94D7A]' : 'text-[#C34B55]')}>
             {formatINR(validation.totalAllocated)}
           </div>
         </div>
-        <div className="glass-panel rounded-2xl p-5">
-          <div className="text-xs text-slate-400">Remaining Buffer</div>
-          <div className={cn('mt-1 font-mono text-2xl font-bold', validation.remainingBudget >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+        <div className="saas-card rounded-3xl p-5">
+          <div className="text-xs font-semibold text-[#9B929E]">Remaining</div>
+          <div className={cn('mt-1.5 text-2xl font-bold', validation.remainingBudget >= 0 ? 'text-[#218653]' : 'text-[#C34B55]')}>
             {formatINR(validation.remainingBudget)}
           </div>
         </div>
-        <div className="glass-panel rounded-2xl p-5">
-          <div className="text-xs text-slate-400">Cost per Guest ({input.guestCount})</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-cyan-400">
+        <div className="saas-card rounded-3xl p-5">
+          <div className="text-xs font-semibold text-[#9B929E]">Cost per Guest ({input.guestCount})</div>
+          <div className="mt-1.5 text-2xl font-bold text-[#9274C9]">
             {formatINR(workhorse.costPerGuest)}
           </div>
         </div>
       </div>
 
-      {/* Before / After Reality-Check Comparison */}
+      {/* Before / After Budget Comparison */}
       {budgetCorrection && (
-        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5">
-          <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
-            Reality-Check Budget Correction Applied
+        <div className="rounded-3xl border border-[#F2DFB6] bg-[#FFF5DF]/70 p-6">
+          <div className="text-xs font-bold text-[#AD761D]">
+            {validation.budgetValid
+              ? "Your revised budget is within the available limit after Devil's Advocate review."
+              : "Devil's Advocate requested a budget revision."}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-            <div className="rounded-xl bg-[#080B14]/70 px-4 py-2.5">
-              <div className="text-[11px] text-slate-400">Initial Draft (Rejected)</div>
-              <div className="font-mono text-lg font-bold text-rose-400">
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <div className="rounded-2xl bg-white px-5 py-3 shadow-xs">
+              <div className="text-xs text-[#756B78]">Initial Draft</div>
+              <div className="text-lg font-bold text-[#C34B55]">
                 {formatINR(budgetCorrection.beforeBudgetTotal ?? 0)}
               </div>
             </div>
-            <ArrowRight className="h-5 w-5 text-amber-400" />
-            <div className="rounded-xl bg-[#080B14]/70 px-4 py-2.5">
-              <div className="text-[11px] text-slate-400">Revised Allocation (Verified)</div>
-              <div className="font-mono text-lg font-bold text-emerald-400">
+            <ArrowRight className="h-5 w-5 text-[#AD761D]" />
+            <div className="rounded-2xl bg-white px-5 py-3 shadow-xs">
+              <div className="text-xs text-[#756B78]">Revised & Verified</div>
+              <div className="text-lg font-bold text-[#218653]">
                 {formatINR(budgetCorrection.afterBudgetTotal ?? validation.totalAllocated)}
               </div>
             </div>
-            <div className="flex-1 text-xs text-slate-300">{budgetCorrection.correctionDirective}</div>
+            <p className="flex-1 text-xs leading-relaxed text-[#342B3A]">
+              {budgetCorrection.correctionDirective}
+            </p>
           </div>
         </div>
       )}
 
-      {/* Charts */}
+      {/* Donut Chart & Horizontal Progress Bars */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="glass-panel rounded-2xl p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
-            <Wallet className="h-4 w-4 text-violet-400" />
-            Category Split (Donut • {utilization}% utilized)
+        <div className="saas-card rounded-3xl p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-[#342B3A]">
+            <Wallet className="h-5 w-5 text-[#D85B91]" />
+            Expense Distribution ({utilization}% used)
           </h2>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -129,8 +124,8 @@ export const BudgetPage: React.FC<BudgetPageProps> = ({ plan }) => {
                   data={chartData}
                   dataKey="amount"
                   nameKey="name"
-                  innerRadius={58}
-                  outerRadius={92}
+                  innerRadius={62}
+                  outerRadius={95}
                   paddingAngle={3}
                 >
                   {chartData.map((entry, idx) => (
@@ -140,10 +135,10 @@ export const BudgetPage: React.FC<BudgetPageProps> = ({ plan }) => {
                 <Tooltip
                   formatter={(value) => formatINR(Number(value))}
                   contentStyle={{
-                    backgroundColor: '#101525',
-                    borderColor: 'rgba(148,163,184,0.2)',
-                    borderRadius: '12px',
-                    color: '#F8FAFC',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#F0E3EA',
+                    borderRadius: '16px',
+                    color: '#342B3A',
                     fontSize: '12px',
                   }}
                 />
@@ -152,41 +147,39 @@ export const BudgetPage: React.FC<BudgetPageProps> = ({ plan }) => {
           </div>
         </div>
 
-        <div className="glass-panel rounded-2xl p-6">
-          <h2 className="mb-4 text-sm font-semibold text-white">Category Allocation (INR)</h2>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} layout="vertical" margin={{ left: 20, right: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.1)" />
-                <XAxis type="number" tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} stroke="#94A3B8" fontSize={11} />
-                <YAxis type="category" dataKey="name" width={120} stroke="#94A3B8" fontSize={11} />
-                <Tooltip
-                  formatter={(value) => formatINR(Number(value))}
-                  contentStyle={{
-                    backgroundColor: '#101525',
-                    borderColor: 'rgba(148,163,184,0.2)',
-                    borderRadius: '12px',
-                    color: '#F8FAFC',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="amount" radius={[0, 6, 6, 0]}>
-                  {chartData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+        <div className="saas-card rounded-3xl p-6">
+          <h2 className="mb-5 text-base font-bold text-[#342B3A]">Category Share</h2>
+          <div className="space-y-4">
+            {workhorse.budgetCategories.map((cat, idx) => {
+              const pct = Math.min(100, Math.round((cat.estimatedAmount / Math.max(1, input.budget)) * 100));
+              const color = CHART_COLORS[idx % CHART_COLORS.length];
+              return (
+                <div key={cat.id}>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#342B3A]">{cat.category}</span>
+                    <span className="font-bold text-[#342B3A]">
+                      {formatINR(cat.estimatedAmount)} <span className="font-normal text-[#9B929E]">({pct}%)</span>
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#FFF0F5]">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${pct}%`, backgroundColor: color }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Itemized Table */}
-      <div className="glass-panel overflow-hidden rounded-2xl">
-        <div className="border-b border-slate-800 px-6 py-4">
-          <h2 className="text-sm font-semibold text-white">Itemized Expense Breakdown</h2>
+      {/* Itemized Breakdown */}
+      <div className="saas-card overflow-hidden rounded-3xl">
+        <div className="border-b border-[#F0E3EA] bg-[#FFF8FA] px-6 py-4">
+          <h2 className="text-base font-bold text-[#342B3A]">Itemized Breakdown</h2>
         </div>
-        <div className="divide-y divide-slate-800/80">
+        <div className="divide-y divide-[#F0E3EA]">
           {workhorse.budgetCategories.map((cat, idx) => (
             <div key={cat.id} className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
               <div className="flex items-start gap-3">
@@ -195,18 +188,18 @@ export const BudgetPage: React.FC<BudgetPageProps> = ({ plan }) => {
                   style={{ backgroundColor: CHART_COLORS[idx % CHART_COLORS.length] }}
                 />
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
                     {cat.category}
                     {cat.isEssential && (
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                      <span className="rounded-full bg-[#EEE7FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#9274C9]">
                         Essential
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-400">{cat.description}</p>
+                  <p className="mt-0.5 text-xs text-[#756B78]">{cat.description}</p>
                 </div>
               </div>
-              <div className="font-mono text-base font-bold text-white">
+              <div className="text-base font-bold text-[#342B3A]">
                 {formatINR(cat.estimatedAmount)}
               </div>
             </div>

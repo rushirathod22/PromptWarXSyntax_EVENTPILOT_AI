@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   CheckSquare,
   CheckCircle2,
@@ -17,13 +18,15 @@ interface ChecklistPageProps {
 }
 
 const PHASE_LABELS: { id: ChecklistPhase; label: string }[] = [
-  { id: 'before_event', label: 'Before Event' },
+  { id: 'before_event', label: 'Before the Event' },
   { id: 'event_day', label: 'Event Day' },
-  { id: 'after_event', label: 'After Event' },
+  { id: 'after_event', label: 'After the Event' },
 ];
 
 export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChecklist }) => {
   const [activePhase, setActivePhase] = useState<ChecklistPhase | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const [priorityFilter, setPriorityFilter] = useState<'all' | 'critical' | 'high' | 'medium'>('all');
   const [briefItem, setBriefItem] = useState<ChecklistItem | null>(null);
   const [briefFormat, setBriefFormat] = useState<'whatsapp' | 'email'>('whatsapp');
   const [copied, setCopied] = useState(false);
@@ -32,7 +35,13 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
   const completedCount = items.filter((i) => i.completed).length;
   const progressPct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
 
-  const filtered = activePhase === 'all' ? items : items.filter((i) => i.phase === activePhase);
+  const filtered = items.filter((i) => {
+    if (activePhase !== 'all' && i.phase !== activePhase) return false;
+    if (statusFilter === 'pending' && i.completed) return false;
+    if (statusFilter === 'completed' && !i.completed) return false;
+    if (priorityFilter !== 'all' && i.priority !== priorityFilter) return false;
+    return true;
+  });
 
   const generateBriefText = (item: ChecklistItem, format: 'whatsapp' | 'email'): string => {
     const budgetHint = formatINR(Math.round(plan.input.budget * 0.25));
@@ -50,96 +59,124 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Smart Checklist</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Actionable execution items with human confirmation flags and vendor/team brief drafts.
+          <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+            Your Event Checklist
+          </h1>
+          <p className="mt-1 text-sm text-[#756B78]">
+            Stay organized and never miss an important task.
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#101525] px-4 py-2 text-xs">
-          <span className="text-slate-400">Progress: </span>
-          <span className="font-mono font-bold text-emerald-400">
-            {completedCount}/{items.length} ({progressPct}%)
-          </span>
+        <div className="rounded-full border border-[#F0E3EA] bg-white px-4 py-1.5 text-xs font-bold text-[#218653] shadow-xs">
+          {completedCount} of {items.length} completed ({progressPct}%)
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-        <div
-          className="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300"
-          style={{ width: `${progressPct}%` }}
+      {/* Progress Bar */}
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#FCE4ED]">
+        <motion.div
+          animate={{ width: `${progressPct}%` }}
+          transition={{ duration: 0.35 }}
+          className="cta-gradient h-full rounded-full"
         />
       </div>
 
-      {/* Phase Filter */}
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => setActivePhase('all')}
-          className={cn(
-            'rounded-xl border px-3.5 py-1.5 text-xs font-medium transition',
-            activePhase === 'all'
-              ? 'border-violet-500 bg-violet-500/20 text-white'
-              : 'border-slate-700 bg-[#101525] text-slate-400 hover:text-white'
-          )}
-        >
-          All ({items.length})
-        </button>
-        {PHASE_LABELS.map((p) => {
-          const count = items.filter((i) => i.phase === p.id).length;
-          return (
-            <button
-              key={p.id}
-              onClick={() => setActivePhase(p.id)}
-              className={cn(
-                'rounded-xl border px-3.5 py-1.5 text-xs font-medium transition',
-                activePhase === p.id
-                  ? 'border-violet-500 bg-violet-500/20 text-white'
-                  : 'border-slate-700 bg-[#101525] text-slate-400 hover:text-white'
-              )}
-            >
-              {p.label} ({count})
-            </button>
-          );
-        })}
+      {/* Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setActivePhase('all')}
+            className={cn(
+              'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
+              activePhase === 'all'
+                ? 'border-[#D85B91] bg-[#FCE4ED] text-[#B94D7A]'
+                : 'border-[#F0E3EA] bg-white text-[#756B78] hover:text-[#342B3A]'
+            )}
+          >
+            All ({items.length})
+          </button>
+          {PHASE_LABELS.map((p) => {
+            const count = items.filter((i) => i.phase === p.id).length;
+            return (
+              <button
+                key={p.id}
+                onClick={() => setActivePhase(p.id)}
+                className={cn(
+                  'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
+                  activePhase === p.id
+                    ? 'border-[#D85B91] bg-[#FCE4ED] text-[#B94D7A]'
+                    : 'border-[#F0E3EA] bg-white text-[#756B78] hover:text-[#342B3A]'
+                )}
+              >
+                {p.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap gap-2 text-xs">
+          <select
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+            className="rounded-xl border border-[#F0E3EA] bg-white px-3 py-1.5 font-medium text-[#342B3A] focus:outline-none"
+          >
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+
+          <select
+            aria-label="Filter by priority"
+            value={priorityFilter}
+            onChange={(e) => setPriorityFilter(e.target.value as typeof priorityFilter)}
+            className="rounded-xl border border-[#F0E3EA] bg-white px-3 py-1.5 font-medium text-[#342B3A] focus:outline-none"
+          >
+            <option value="all">All Priorities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+          </select>
+        </div>
       </div>
 
-      {/* Checklist Items */}
+      {/* Checklist Cards */}
       <div className="space-y-3">
         {filtered.map((item) => (
-          <div
+          <motion.div
             key={item.id}
+            layout
             className={cn(
-              'glass-panel rounded-2xl p-4 transition',
-              item.completed && 'opacity-75'
+              'saas-card rounded-2xl p-5 transition',
+              item.completed && 'bg-[#E8F8EF]/40'
             )}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <button
                 type="button"
                 onClick={() => onToggleChecklist(item.id)}
-                className="flex flex-1 items-start gap-3 text-left"
+                className="flex flex-1 items-start gap-3.5 text-left"
               >
                 {item.completed ? (
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#218653]" />
                 ) : (
-                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
+                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-[#D85B91]" />
                 )}
                 <div>
-                  <div className={cn('text-sm font-semibold', item.completed ? 'line-through text-slate-400' : 'text-white')}>
+                  <div className={cn('text-sm font-bold', item.completed ? 'line-through text-[#756B78]' : 'text-[#342B3A]')}>
                     {item.title}
                   </div>
-                  <p className="mt-1 text-xs text-slate-400">{item.description}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-400">
-                    <span>Role: {item.responsibleRole}</span>
+                  <p className="mt-1 text-xs leading-relaxed text-[#756B78]">{item.description}</p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#9B929E]">
+                    <span>Assigned: {item.responsibleRole}</span>
                     <span>•</span>
                     <span>Due: {formatDisplayDate(item.deadline)}</span>
                     {item.requiresHumanConfirmation && (
-                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300">
-                        Needs Human Confirmation
+                      <span className="rounded-full bg-[#FFF5DF] px-2.5 py-0.5 text-[11px] font-semibold text-[#AD761D]">
+                        Needs confirmation
                       </span>
                     )}
                   </div>
@@ -149,28 +186,38 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
               <button
                 type="button"
                 onClick={() => setBriefItem(item)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#101525] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-blue-500/50 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2 text-xs font-semibold text-[#B94D7A] transition hover:border-[#D85B91] hover:bg-[#FCE4ED]"
               >
-                <MessageSquare className="h-3.5 w-3.5 text-blue-400" />
-                Draft Brief
+                <MessageSquare className="h-3.5 w-3.5" />
+                Draft Message
               </button>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
       {/* Vendor & Team Brief Generator Modal */}
       {briefItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-elevated w-full max-w-xl rounded-2xl p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-700/50 pb-4">
-              <div className="flex items-center gap-2">
-                <CheckSquare className="h-5 w-5 text-blue-400" />
-                <h3 className="text-base font-semibold text-white">Vendor & Team Brief Draft</h3>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#342B3A]/40 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="brief-modal-title"
+        >
+          <div className="w-full max-w-xl rounded-3xl border border-[#F0E3EA] bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#F0E3EA] pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FCE4ED] text-[#D85B91]">
+                  <CheckSquare className="h-5 w-5" />
+                </div>
+                <h3 id="brief-modal-title" className="text-base font-bold text-[#342B3A]">
+                  Vendor & Team Message Draft
+                </h3>
               </div>
               <button
                 onClick={() => setBriefItem(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-xl p-1.5 text-[#756B78] hover:bg-[#FFF0F5]"
+                aria-label="Close message draft"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -180,10 +227,10 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
               <button
                 onClick={() => setBriefFormat('whatsapp')}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-medium',
+                  'rounded-xl px-3.5 py-1.5 text-xs font-semibold',
                   briefFormat === 'whatsapp'
-                    ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
-                    : 'bg-slate-800 text-slate-400'
+                    ? 'bg-[#E8F8EF] text-[#218653]'
+                    : 'bg-[#FFF8FA] text-[#756B78]'
                 )}
               >
                 WhatsApp Ready
@@ -191,27 +238,27 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
               <button
                 onClick={() => setBriefFormat('email')}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-medium',
+                  'rounded-xl px-3.5 py-1.5 text-xs font-semibold',
                   briefFormat === 'email'
-                    ? 'bg-blue-500/20 text-blue-300 ring-1 ring-blue-500/40'
-                    : 'bg-slate-800 text-slate-400'
+                    ? 'bg-[#EEE7FA] text-[#9274C9]'
+                    : 'bg-[#FFF8FA] text-[#756B78]'
                 )}
               >
                 Email Ready
               </button>
             </div>
 
-            <pre className="mt-4 whitespace-pre-wrap rounded-xl border border-slate-800 bg-[#080B14] p-4 font-mono text-xs leading-relaxed text-slate-200">
+            <pre className="mt-4 whitespace-pre-wrap rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-4 font-sans text-xs leading-relaxed text-[#342B3A]">
               {generateBriefText(briefItem, briefFormat)}
             </pre>
 
             <div className="mt-4 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-[#9B929E]">
                 Draft only — messages are never sent automatically.
               </span>
               <button
                 onClick={handleCopyBrief}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+                className="cta-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copied!' : 'Copy Draft'}

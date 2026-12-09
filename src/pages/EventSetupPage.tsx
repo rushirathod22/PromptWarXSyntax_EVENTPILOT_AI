@@ -13,9 +13,8 @@ import {
 } from 'lucide-react';
 import { PRESET_EVENT_TYPES, type EventInput } from '../types';
 import { analyzeEventDate } from '../validation';
-import { addDaysISO, formatINR, getTodayISO } from '../utils/formatters';
+import { addDaysISO, formatINR, getTodayISO, cn } from '../utils/formatters';
 import { checkApiHealth, type HealthStatus } from '../services/geminiService';
-import { cn } from '../utils/formatters';
 
 interface EventSetupPageProps {
   onLaunch: (input: EventInput, useDemoMode: boolean) => void;
@@ -94,38 +93,36 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Event Creation Wizard
+            <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+              Tell Us About Your Event
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Provide four essential details. Mastermind, Workhorse, and Devil's Advocate handle the rest.
+            <p className="mt-1 text-sm text-[#756B78]">
+              Share four quick details and our three AI specialists will prepare and verify your plan.
             </p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-[#101525] px-3.5 py-2 text-xs">
-            <span className="text-slate-400">Readiness: </span>
-            <span className="font-mono font-semibold text-violet-300">{completedCount}/4 inputs</span>
+          <div className="rounded-full border border-[#F0E3EA] bg-white px-4 py-1.5 text-xs font-semibold text-[#B94D7A] shadow-sm">
+            {completedCount} of 4 details ready
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#FCE4ED]">
           <motion.div
             animate={{ width: `${(completedCount / 4) * 100}%` }}
             transition={{ duration: 0.3 }}
-            className="h-full bg-gradient-to-r from-violet-500 to-blue-500"
+            className="cta-gradient h-full rounded-full"
           />
         </div>
       </motion.div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Input 1: Event Type */}
-        <div className="glass-panel rounded-2xl p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <label className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Sparkles className="h-4 w-4 text-violet-400" />
-              1. Event Type
+        {/* 1. Event Type */}
+        <div className="saas-card rounded-3xl p-6 sm:p-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
+              <Sparkles className="h-4 w-4 text-[#D85B91]" />
+              1. What kind of event are you planning?
             </label>
-            <span className="text-xs text-slate-400">Choose a category or specify custom</span>
+            <span className="text-xs text-[#9B929E]">Choose a preset or enter a custom event</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -137,10 +134,10 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
                   key={preset}
                   onClick={() => setSelectedPreset(preset)}
                   className={cn(
-                    'rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition',
+                    'rounded-2xl border px-4 py-3 text-left text-xs font-semibold transition',
                     active
-                      ? 'border-violet-500 bg-violet-500/20 text-white shadow-sm shadow-violet-500/20'
-                      : 'border-slate-700/70 bg-[#101525] text-slate-300 hover:border-slate-600 hover:text-white'
+                      ? 'border-[#D85B91] bg-[#FFF0F5] text-[#B94D7A] shadow-sm'
+                      : 'border-[#F0E3EA] bg-white text-[#756B78] hover:border-[#D85B91]/50 hover:text-[#342B3A]'
                   )}
                 >
                   {preset}
@@ -151,94 +148,99 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
 
           {selectedPreset === 'Custom Event' && (
             <div className="mt-4">
+              <label htmlFor="custom-event-name" className="sr-only">Custom event name</label>
               <input
+                id="custom-event-name"
                 type="text"
                 value={customEventName}
                 onChange={(e) => setCustomEventName(e.target.value)}
                 placeholder="e.g., Robotics Expo, Alumni Meetup, Charity Gala..."
-                className="w-full rounded-xl border border-slate-700 bg-[#080B14] px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-4 py-3 text-sm text-[#342B3A] placeholder-[#9B929E] focus:border-[#D85B91] focus:outline-none"
               />
             </div>
           )}
         </div>
 
-        {/* Inputs 2, 3, 4 Grid */}
-        <div className="grid gap-6 md:grid-cols-3">
-          {/* Input 2: Event Date */}
-          <div className="glass-panel rounded-2xl p-6">
-            <label className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Calendar className="h-4 w-4 text-cyan-400" />
+        {/* 2, 3, 4 Grid */}
+        <div className="grid gap-5 md:grid-cols-3">
+          {/* Event Date */}
+          <div className="saas-card rounded-3xl p-6">
+            <label htmlFor="wizard-date" className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
+              <Calendar className="h-4 w-4 text-[#9274C9]" />
               2. Event Date
             </label>
             <input
+              id="wizard-date"
               type="date"
               value={eventDate}
               min={today}
               onChange={(e) => setEventDate(e.target.value)}
-              className="mt-3 w-full rounded-xl border border-slate-700 bg-[#080B14] px-3.5 py-2.5 font-mono text-sm text-white focus:border-cyan-500 focus:outline-none"
+              className="mt-3 w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2.5 text-sm font-medium text-[#342B3A] focus:border-[#D85B91] focus:outline-none"
             />
             <div className="mt-3">
               {dateIntel.isValid ? (
-                <div className="rounded-lg border border-slate-700/70 bg-[#101525] p-2.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-semibold text-cyan-300">
+                <div className="rounded-2xl bg-[#EEE7FA]/60 p-3 text-xs">
+                  <div className="flex items-center gap-1.5 font-semibold text-[#9274C9]">
                     <Clock className="h-3.5 w-3.5" />
                     {dateIntel.modeLabel}
                   </div>
-                  <div className="mt-1 text-slate-400">
+                  <div className="mt-1 text-[#756B78]">
                     {dateIntel.isSameDay
                       ? 'Same-day event (0 days lead time)'
                       : `${dateIntel.daysUntilEvent} day(s) remaining`}
                   </div>
                 </div>
               ) : (
-                <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+                <div className="rounded-2xl bg-[#FDECEC] p-3 text-xs font-medium text-[#C34B55]">
                   {dateIntel.warnings[0]}
                 </div>
               )}
             </div>
           </div>
 
-          {/* Input 3: Total Budget (INR) */}
-          <div className="glass-panel rounded-2xl p-6">
-            <label className="flex items-center gap-2 text-sm font-semibold text-white">
-              <IndianRupee className="h-4 w-4 text-emerald-400" />
+          {/* Total Budget */}
+          <div className="saas-card rounded-3xl p-6">
+            <label htmlFor="wizard-budget" className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
+              <IndianRupee className="h-4 w-4 text-[#D85B91]" />
               3. Total Budget (INR)
             </label>
             <input
+              id="wizard-budget"
               type="number"
               min={1000}
               step={500}
               value={budgetStr}
               onChange={(e) => setBudgetStr(e.target.value)}
               placeholder="100000"
-              className="mt-3 w-full rounded-xl border border-slate-700 bg-[#080B14] px-3.5 py-2.5 font-mono text-sm text-white focus:border-emerald-500 focus:outline-none"
+              className="mt-3 w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2.5 text-sm font-semibold text-[#342B3A] focus:border-[#D85B91] focus:outline-none"
             />
-            <div className="mt-3 rounded-lg border border-slate-700/70 bg-[#101525] p-2.5 text-xs">
-              <div className="text-slate-400">Formatted Ceiling:</div>
-              <div className="mt-0.5 font-mono text-sm font-semibold text-emerald-300">
+            <div className="mt-3 rounded-2xl bg-[#FFF0F5] p-3 text-xs">
+              <div className="text-[#756B78]">Formatted ceiling</div>
+              <div className="mt-0.5 text-sm font-bold text-[#B94D7A]">
                 {isBudgetValid ? formatINR(budget) : 'Min ₹1,000 required'}
               </div>
             </div>
           </div>
 
-          {/* Input 4: Guest Count */}
-          <div className="glass-panel rounded-2xl p-6">
-            <label className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Users className="h-4 w-4 text-blue-400" />
+          {/* Guest Count */}
+          <div className="saas-card rounded-3xl p-6">
+            <label htmlFor="wizard-guests" className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
+              <Users className="h-4 w-4 text-[#218653]" />
               4. Number of Guests
             </label>
             <input
+              id="wizard-guests"
               type="number"
               min={1}
               step={1}
               value={guestsStr}
               onChange={(e) => setGuestsStr(e.target.value)}
               placeholder="300"
-              className="mt-3 w-full rounded-xl border border-slate-700 bg-[#080B14] px-3.5 py-2.5 font-mono text-sm text-white focus:border-blue-500 focus:outline-none"
+              className="mt-3 w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2.5 text-sm font-semibold text-[#342B3A] focus:border-[#D85B91] focus:outline-none"
             />
-            <div className="mt-3 rounded-lg border border-slate-700/70 bg-[#101525] p-2.5 text-xs">
-              <div className="text-slate-400">Est. Budget / Guest:</div>
-              <div className="mt-0.5 font-mono text-sm font-semibold text-blue-300">
+            <div className="mt-3 rounded-2xl bg-[#E8F8EF] p-3 text-xs">
+              <div className="text-[#756B78]">Est. budget per guest</div>
+              <div className="mt-0.5 text-sm font-bold text-[#218653]">
                 {isBudgetValid && isGuestsValid
                   ? `${formatINR(Math.round(budget / guestCount))} / guest`
                   : '—'}
@@ -247,44 +249,46 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
           </div>
         </div>
 
-        {/* Execution Mode Selection (Live Gemini vs Explicit Demo Mode) */}
-        <div className="glass-panel rounded-2xl p-5">
+        {/* AI Execution Engine Card */}
+        <div className="saas-card rounded-3xl p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <Cpu className="mt-0.5 h-5 w-5 text-violet-400" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EEE7FA] text-[#9274C9]">
+                <Cpu className="h-5 w-5" />
+              </div>
               <div>
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  AI Execution Engine
+                <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#342B3A]">
+                  AI Planning Engine
                   {health?.geminiConfigured ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F8EF] px-2.5 py-0.5 text-xs font-semibold text-[#218653]">
                       <CheckCircle2 className="h-3 w-3" />
-                      Gemini API Ready ({health.model})
+                      Gemini Ready ({health.model})
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF5DF] px-2.5 py-0.5 text-xs font-semibold text-[#AD761D]">
                       <AlertTriangle className="h-3 w-3" />
-                      Server GEMINI_API_KEY Not Set
+                      Server Key Not Configured
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[#756B78]">
                   {preferDemoMode
-                    ? 'Demo Mode selected: runs clearly-labelled local deterministic simulation of the 3-agent negotiation loop.'
-                    : 'Live Gemini Mode: executes Mastermind, Workhorse, and Devil’s Advocate via secure server-side API.'}
+                    ? 'Demo Mode selected: runs clearly-labelled local simulation of the three-agent workflow.'
+                    : 'Live Gemini AI: runs Mastermind, Workhorse, and Devil’s Advocate on the backend.'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-[#080B14] p-1 text-xs">
+            <div className="flex items-center gap-1.5 rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-1 text-xs">
               <button
                 type="button"
                 disabled={!health?.geminiConfigured}
                 onClick={() => setPreferDemoMode(false)}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 font-medium transition',
+                  'rounded-xl px-3.5 py-2 font-semibold transition',
                   !preferDemoMode && health?.geminiConfigured
-                    ? 'bg-violet-600 text-white'
-                    : 'text-slate-400 disabled:opacity-40'
+                    ? 'cta-gradient text-white shadow-sm'
+                    : 'text-[#756B78] disabled:opacity-40'
                 )}
               >
                 Live Gemini AI
@@ -293,25 +297,26 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
                 type="button"
                 onClick={() => setPreferDemoMode(true)}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 font-medium transition',
-                  preferDemoMode ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40' : 'text-slate-400'
+                  'rounded-xl px-3.5 py-2 font-semibold transition',
+                  preferDemoMode
+                    ? 'bg-[#FFF5DF] text-[#AD761D]'
+                    : 'text-[#756B78]'
                 )}
               >
-                Demo Mode (Simulated)
+                Demo Mode
               </button>
             </div>
           </div>
         </div>
 
-        {/* Submit CTA */}
-        <div className="flex items-center justify-end gap-4">
+        <div className="flex justify-end">
           <button
             type="submit"
             disabled={!canLaunch}
-            className="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-8 py-3.5 text-sm font-semibold text-white shadow-xl shadow-violet-600/25 transition hover:from-violet-500 hover:to-blue-500 disabled:cursor-not-allowed disabled:opacity-45"
+            className="cta-gradient inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-sm font-semibold text-white shadow-md transition disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Rocket className="h-4 w-4" />
-            {isRunning ? 'Orchestrating Agents...' : 'Launch Agent Trio'}
+            {isRunning ? 'Launching AI Specialists...' : 'Launch Agent Trio'}
           </button>
         </div>
       </form>

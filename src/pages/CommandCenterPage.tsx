@@ -1,17 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Brain,
   Wrench,
-  ShieldAlert,
-  ArrowRight,
+  ShieldCheck,
   CheckCircle2,
   AlertOctagon,
   RefreshCw,
   Clock,
-  Activity,
   FileText,
   Sparkles,
+  ChevronDown,
+  ChevronUp,
+  ArrowRight,
+  Users,
+  Calendar,
 } from 'lucide-react';
 import type {
   AgentRole,
@@ -55,22 +58,52 @@ const STAGE_ORDER: WorkflowStage[] = [
   'COMPLETED',
 ];
 
-function getStatusBadgeClass(status: AgentCardStatus): string {
+function friendlyStageLabel(stage: WorkflowStage): string {
+  switch (stage) {
+    case 'IDLE':
+      return 'Ready to start';
+    case 'GENERATING':
+      return 'Analyzing event timeline';
+    case 'PLANNING':
+      return 'Mastermind is creating your schedule';
+    case 'EXECUTING':
+      return 'Workhorse is building budget & checklist';
+    case 'AUDITING':
+      return "Devil's Advocate is reviewing the plan";
+    case 'REVISION REQUESTED':
+      return 'Issue found — requesting revision';
+    case 'REVISING':
+      return 'Updating plan to fix issues';
+    case 'RE-AUDITING':
+      return "Devil's Advocate is re-checking";
+    case 'VALIDATED':
+      return 'All checks passed';
+    case 'NEEDS ATTENTION':
+      return 'Needs your review';
+    case 'COMPLETED':
+      return 'Planning complete';
+    case 'ERROR':
+      return 'Needs attention';
+  }
+}
+
+function getStatusPill(status: AgentCardStatus): { label: string; cls: string } {
   switch (status) {
     case 'IDLE':
-      return 'border-slate-700 bg-slate-800/60 text-slate-400';
+      return { label: 'Waiting', cls: 'bg-white text-[#9B929E] border-[#F0E3EA]' };
     case 'THINKING':
+      return { label: 'Thinking', cls: 'bg-white text-[#9274C9] border-[#D9CCF2]' };
     case 'WORKING':
-      return 'border-blue-500/40 bg-blue-500/15 text-blue-300';
+      return { label: 'Working', cls: 'bg-white text-[#D85B91] border-[#F6D3E1]' };
     case 'REVIEWING':
-      return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+      return { label: 'Reviewing', cls: 'bg-white text-[#AD761D] border-[#F2DFB6]' };
     case 'REJECTED':
-      return 'border-rose-500/50 bg-rose-500/20 text-rose-300';
+      return { label: 'Requested Fix', cls: 'bg-[#FDECEC] text-[#C34B55] border-[#F6C8CD]' };
     case 'REVISING':
-      return 'border-violet-500/50 bg-violet-500/20 text-violet-300';
+      return { label: 'Revising', cls: 'bg-[#EEE7FA] text-[#9274C9] border-[#D9CCF2]' };
     case 'APPROVED':
     case 'COMPLETED':
-      return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+      return { label: 'Completed', cls: 'bg-[#E8F8EF] text-[#218653] border-[#BBE7CE]' };
   }
 }
 
@@ -89,30 +122,44 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
   onSwitchToDemo,
   onNavigate,
 }) => {
-  const lastHandoff = handoffs[handoffs.length - 1];
+  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
+
   const stageIndex = STAGE_ORDER.indexOf(stage);
   const progressPct =
     stage === 'COMPLETED' || stage === 'VALIDATED' || stage === 'NEEDS ATTENTION'
       ? 100
       : stageIndex >= 0
         ? Math.round(((stageIndex + 1) / STAGE_ORDER.length) * 100)
-        : 10;
+        : 5;
 
-  const isMastermindToWorkhorseActive =
-    lastHandoff?.from === 'mastermind' && lastHandoff?.to === 'workhorse' && stage === 'EXECUTING';
-  const isWorkhorseToAuditorActive =
-    lastHandoff?.from === 'workhorse' && lastHandoff?.to === 'devils_advocate' && (stage === 'AUDITING' || stage === 'RE-AUDITING');
-  const isRejectionActive =
-    lastHandoff?.from === 'devils_advocate' && (stage === 'REVISION REQUESTED' || stage === 'REVISING');
+  const prepTasks = plan?.mastermind.preparationTasks ?? partialMastermind?.preparationTasks ?? [];
+  const completedTasks = prepTasks.filter((t) => t.status === 'completed').length;
+  const remainingTasks = Math.max(0, prepTasks.length - completedTasks);
+
+  const lastHandoff = handoffs[handoffs.length - 1];
+  const isMtoW = stage === 'EXECUTING' || (lastHandoff?.from === 'mastermind' && lastHandoff?.to === 'workhorse');
+  const isWtoD = stage === 'AUDITING' || stage === 'RE-AUDITING';
+  const isRevision = stage === 'REVISION REQUESTED' || stage === 'REVISING';
+
+  let handoffBanner = 'Your three AI specialists are ready to collaborate.';
+  if (stage === 'PLANNING') handoffBanner = 'Mastermind is organizing your event schedule and task deadlines.';
+  else if (stage === 'EXECUTING') handoffBanner = 'Mastermind has completed your event schedule. Workhorse is now calculating the budget.';
+  else if (stage === 'AUDITING') handoffBanner = "Devil's Advocate is reviewing the expense allocation and schedule.";
+  else if (isRevision) handoffBanner = 'An issue was detected. The responsible specialist is revising the plan.';
+  else if (stage === 'RE-AUDITING') handoffBanner = "Devil's Advocate is re-checking the revised output.";
+  else if (plan?.finalStatus === 'VALIDATED') handoffBanner = 'All mandatory checks passed. Your event plan is ready.';
+  else if (plan?.finalStatus === 'NEEDS ATTENTION') handoffBanner = 'Planning finished with items that need your review.';
 
   return (
-    <div className="space-y-6">
-      {/* Header Bar */}
+    <div className="space-y-8">
+      {/* Friendly Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Agent Command Center</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Real-time multi-agent orchestration, handoffs, and Reality-Check negotiation.
+          <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+            Your Event Planning Workspace
+          </h1>
+          <p className="mt-1 text-sm text-[#756B78]">
+            Your three AI specialists are working together to prepare and verify your event.
           </p>
         </div>
 
@@ -120,395 +167,466 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => onNavigate('budget')}
-              className="rounded-xl border border-slate-700 bg-[#151D30] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-blue-500/40 hover:text-white"
+              className="rounded-xl border border-[#F0E3EA] bg-white px-4 py-2 text-xs font-semibold text-[#342B3A] transition hover:border-[#D85B91]"
             >
               View Budget
             </button>
             <button
               onClick={() => onNavigate('audit')}
-              className="rounded-xl border border-slate-700 bg-[#151D30] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-amber-500/40 hover:text-white"
+              className="rounded-xl border border-[#F0E3EA] bg-white px-4 py-2 text-xs font-semibold text-[#342B3A] transition hover:border-[#D85B91]"
             >
-              Audit Report
+              Quality Report
             </button>
             <button
               onClick={() => onNavigate('final-plan')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-violet-600/20 transition hover:from-violet-500 hover:to-blue-500"
+              className="cta-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm transition"
             >
               <FileText className="h-3.5 w-3.5" />
-              Final Verified Plan
+              Final Event Plan
             </button>
           </div>
         )}
       </div>
 
-      {/* Error State Banner */}
+      {/* Friendly Error Banner */}
       {error && (
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5">
+        <div className="rounded-3xl border border-[#F6C8CD] bg-[#FDECEC] p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <AlertOctagon className="mt-0.5 h-5 w-5 text-rose-400" />
+              <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-[#C34B55]" />
               <div>
-                <h3 className="text-sm font-semibold text-rose-200">AI Orchestration Error</h3>
-                <p className="mt-1 text-xs text-rose-300/90">{error}</p>
+                <h2 className="text-sm font-bold text-[#C34B55]">Unable to reach AI planning service</h2>
+                <p className="mt-1 text-xs text-[#342B3A]">{error}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={onRetry}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500/30"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6C8CD] bg-white px-3.5 py-2 text-xs font-semibold text-[#C34B55] hover:bg-[#FFF8FA]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Retry Live AI
               </button>
               <button
                 onClick={onSwitchToDemo}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200 ring-1 ring-amber-500/40 hover:bg-amber-500/30"
+                className="rounded-xl bg-[#FFF5DF] px-3.5 py-2 text-xs font-semibold text-[#AD761D] hover:brightness-95"
               >
-                Run Demo Mode (Simulated)
+                Use Demo Mode (Simulated)
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* 3-Column Command Center Workspace */}
-      <div className="grid gap-6 xl:grid-cols-12">
-        {/* LEFT: Event Overview & Workflow Stage */}
-        <div className="space-y-4 xl:col-span-3">
-          <div className="glass-panel rounded-2xl p-5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Event Overview
-            </div>
-            {input ? (
-              <div className="mt-3 space-y-2.5 text-sm">
-                <div>
-                  <div className="text-xs text-slate-400">Event Type</div>
-                  <div className="font-semibold text-white">{input.eventType}</div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div>
-                    <div className="text-xs text-slate-400">Date</div>
-                    <div className="font-mono text-xs text-slate-200">
-                      {formatDisplayDate(input.eventDate)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-slate-400">Guests</div>
-                    <div className="font-mono text-xs text-slate-200">{input.guestCount}</div>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-slate-400">Budget Ceiling</div>
-                  <div className="font-mono text-base font-bold text-emerald-400">
-                    {formatINR(input.budget)}
-                  </div>
-                </div>
+      {/* TOP SUMMARY CARDS */}
+      <div className="grid gap-5 md:grid-cols-3">
+        {/* Card 1: Event Overview */}
+        <div className="saas-card rounded-3xl p-6">
+          <div className="text-xs font-semibold text-[#9B929E]">Event Overview</div>
+          {input ? (
+            <div className="mt-3 space-y-2.5">
+              <div className="text-lg font-bold text-[#342B3A]">{input.eventType}</div>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#756B78]">
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5 text-[#D85B91]" />
+                  {formatDisplayDate(input.eventDate)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Users className="h-3.5 w-3.5 text-[#9274C9]" />
+                  {input.guestCount} guests
+                </span>
               </div>
-            ) : (
-              <p className="mt-2 text-xs text-slate-500">No event launched yet.</p>
-            )}
+              <div className="pt-1 text-sm font-semibold text-[#342B3A]">
+                Budget: <span className="text-[#B94D7A]">{formatINR(input.budget)}</span>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-[#756B78]">Start a new event to see overview details.</p>
+          )}
+        </div>
+
+        {/* Card 2: Planning Progress */}
+        <div className="saas-card rounded-3xl p-6">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#9B929E]">Planning Progress</span>
+            <span className="text-xs font-bold text-[#B94D7A]">{progressPct}%</span>
           </div>
-
-          {/* Workflow Stage Progress */}
-          <div className="glass-panel rounded-2xl p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Workflow Stage
-              </span>
-              <span className="font-mono text-xs font-semibold text-violet-300">{progressPct}%</span>
-            </div>
-            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-              <motion.div
-                animate={{ width: `${progressPct}%` }}
-                transition={{ duration: 0.35 }}
-                className="h-full bg-gradient-to-r from-violet-500 via-blue-500 to-emerald-400"
-              />
-            </div>
-
-            <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-violet-200">
-              <Sparkles className="h-3.5 w-3.5 text-violet-400" />
-              {stage}
-            </div>
-
-            {plan && (
-              <div className="mt-4 space-y-1.5 border-t border-slate-800 pt-3 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Final Status</span>
-                  <span
-                    className={cn(
-                      'font-semibold',
-                      plan.finalStatus === 'VALIDATED' ? 'text-emerald-400' : 'text-amber-400'
-                    )}
-                  >
-                    {plan.finalStatus}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Correction Rounds</span>
-                  <span className="font-mono text-slate-200">{plan.roundsExecuted}</span>
-                </div>
-              </div>
-            )}
+          <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#FCE4ED]">
+            <motion.div
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.4 }}
+              className="cta-gradient h-full rounded-full"
+            />
+          </div>
+          <div className="mt-3 text-sm font-semibold text-[#342B3A]">
+            {friendlyStageLabel(stage)}
+          </div>
+          <div className="mt-1 text-xs text-[#756B78]">
+            {prepTasks.length > 0
+              ? `${completedTasks} tasks completed • ${remainingTasks} remaining`
+              : 'Tasks will appear as Mastermind finishes.'}
           </div>
         </div>
 
-        {/* CENTER: Three Agent Cards + Animated Handoff Connectors */}
-        <div className="space-y-4 xl:col-span-5">
-          {/* Mastermind Card */}
-          <AgentCard
-            name="MASTERMIND"
-            role="Chief Event Strategist"
-            accent="violet"
-            icon={Brain}
-            status={agentStates.mastermind.status}
-            currentTask={agentStates.mastermind.task}
-            summary={
-              partialMastermind
-                ? `${partialMastermind.preparationTasks.length} prep tasks • ${partialMastermind.eventSchedule.length} schedule blocks (${partialMastermind.planningMode})`
-                : 'Awaiting initialization...'
-            }
-          />
+        {/* Card 3: Plan Validation */}
+        <div className="saas-card rounded-3xl p-6">
+          <div className="text-xs font-semibold text-[#9B929E]">Plan Validation</div>
+          {plan ? (
+            <div className="mt-3 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[#756B78]">Audit Status</span>
+                <span
+                  className={cn(
+                    'rounded-full px-2.5 py-0.5 font-semibold',
+                    plan.finalStatus === 'VALIDATED'
+                      ? 'bg-[#E8F8EF] text-[#218653]'
+                      : 'bg-[#FFF5DF] text-[#AD761D]'
+                  )}
+                >
+                  {plan.finalStatus === 'VALIDATED' ? 'Verified' : 'Needs Attention'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#756B78]">Budget Check</span>
+                <span className={plan.validation.budgetValid ? 'font-semibold text-[#218653]' : 'font-semibold text-[#C34B55]'}>
+                  {plan.validation.budgetValid ? 'Within Limit' : 'Overrun'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#756B78]">Schedule Check</span>
+                <span className={plan.validation.scheduleValid ? 'font-semibold text-[#218653]' : 'font-semibold text-[#C34B55]'}>
+                  {plan.validation.scheduleValid ? 'No Conflicts' : 'Needs Fix'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#756B78]">Outstanding Issues</span>
+                <span className="font-semibold text-[#342B3A]">
+                  {plan.devilsAdvocate.unresolvedIssues.length}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-3 text-sm text-[#756B78]">
+              Validation results will appear once Devil&apos;s Advocate completes the audit.
+            </div>
+          )}
+        </div>
+      </div>
 
-          {/* Connector 1 -> 2 */}
-          <HandoffConnector
-            active={isMastermindToWorkhorseActive}
-            label={
-              isMastermindToWorkhorseActive
-                ? 'Handoff: Strategy & Timeline → Workhorse'
-                : 'Mastermind → Workhorse'
-            }
-            tone="blue"
-          />
-
-          {/* Workhorse Card */}
-          <AgentCard
-            name="WORKHORSE"
-            role="Event Execution Manager"
-            accent="blue"
-            icon={Wrench}
-            status={agentStates.workhorse.status}
-            currentTask={agentStates.workhorse.task}
-            summary={
-              partialWorkhorse
-                ? `${formatINR(partialWorkhorse.totalAllocated)} allocated • ${partialWorkhorse.checklist.length} checklist items`
-                : 'Waiting for Mastermind strategy...'
-            }
-          />
-
-          {/* Connector 2 <-> 3 */}
-          <HandoffConnector
-            active={isWorkhorseToAuditorActive || isRejectionActive}
-            label={
-              isRejectionActive
-                ? `Rejection Signal: ${lastHandoff?.reason.slice(0, 65)}...`
-                : isWorkhorseToAuditorActive
-                  ? "Handoff: Budget & Checklist → Devil's Advocate"
-                  : "Workhorse ↔ Devil's Advocate"
-            }
-            tone={isRejectionActive ? 'amber' : 'cyan'}
-            reverse={isRejectionActive}
-          />
-
-          {/* Devil's Advocate Card */}
-          <AgentCard
-            name="DEVIL'S ADVOCATE"
-            role="Independent Event Auditor"
-            accent="amber"
-            icon={ShieldAlert}
-            status={agentStates.devils_advocate.status}
-            currentTask={agentStates.devils_advocate.task}
-            summary={
-              partialAudit
-                ? `${partialAudit.issues.length} issue(s) flagged • Status: ${partialAudit.auditStatus.toUpperCase()}`
-                : 'Standing by for independent audit...'
-            }
-          />
+      {/* VISUAL AGENT COLLABORATION SECTION */}
+      <section className="saas-card rounded-3xl p-6 sm:p-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#342B3A]">AI Specialist Collaboration</h2>
+            <p className="mt-0.5 text-sm text-[#756B78]">{handoffBanner}</p>
+          </div>
+          {plan && plan.roundsExecuted > 0 && (
+            <span className="rounded-full bg-[#FFF5DF] px-3 py-1 text-xs font-semibold text-[#AD761D]">
+              {plan.roundsExecuted} correction round{plan.roundsExecuted > 1 ? 's' : ''} completed
+            </span>
+          )}
         </div>
 
-        {/* RIGHT: Live Activity Feed & Correction History */}
-        <div className="space-y-4 xl:col-span-4">
-          {/* Correction / Reality-Check Highlight */}
-          {plan && plan.correctionHistory.length > 0 && (
-            <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
-                <CheckCircle2 className="h-4 w-4" />
-                Reality-Check Negotiation Executed
-              </div>
+        {/* Horizontal 3-Agent Layout on Desktop, Single-Column on Mobile */}
+        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-11">
+          {/* AGENT 1: MASTERMIND */}
+          <div className="lg:col-span-3">
+            <SpecialistCard
+              name="Mastermind"
+              role="Your Event Strategist"
+              description="I organize your event into manageable tasks and create a realistic schedule."
+              theme="lavender"
+              icon={Brain}
+              status={agentStates.mastermind.status}
+              currentActivity={agentStates.mastermind.task}
+              highlights={
+                partialMastermind
+                  ? [
+                      `${partialMastermind.preparationTasks.length} preparation tasks`,
+                      `${partialMastermind.eventSchedule.length} event-day sessions`,
+                      `${partialMastermind.milestones.length} key milestones`,
+                    ]
+                  : ['Preparing task breakdown & schedule']
+              }
+            />
+          </div>
+
+          {/* Animated Curved Connector 1 -> 2 */}
+          <div className="hidden items-center justify-center lg:flex lg:col-span-1">
+            <CurvedConnector active={isMtoW} color="#9274C9" />
+          </div>
+
+          {/* AGENT 2: WORKHORSE */}
+          <div className="lg:col-span-3">
+            <SpecialistCard
+              name="Workhorse"
+              role="Your Execution Manager"
+              description="I organize the budget, estimate expenses and prepare your event checklist."
+              theme="pink"
+              icon={Wrench}
+              status={agentStates.workhorse.status}
+              currentActivity={agentStates.workhorse.task}
+              highlights={
+                partialWorkhorse
+                  ? [
+                      `${formatINR(partialWorkhorse.totalAllocated)} allocated`,
+                      `${partialWorkhorse.budgetCategories.length} expense categories`,
+                      `${partialWorkhorse.checklist.length} checklist items`,
+                    ]
+                  : ['Waiting for strategy to build budget']
+              }
+            />
+          </div>
+
+          {/* Animated Curved Connector 2 <-> 3 */}
+          <div className="hidden items-center justify-center lg:flex lg:col-span-1">
+            <CurvedConnector active={isWtoD || isRevision} reverse={isRevision} color={isRevision ? '#C34B55' : '#D85B91'} />
+          </div>
+
+          {/* AGENT 3: DEVIL'S ADVOCATE */}
+          <div className="lg:col-span-3">
+            <SpecialistCard
+              name="Devil's Advocate"
+              role="Your Quality Checker"
+              description="I independently check the plan for mistakes, budget problems and scheduling risks."
+              theme="peach"
+              icon={ShieldCheck}
+              status={agentStates.devils_advocate.status}
+              currentActivity={agentStates.devils_advocate.task}
+              highlights={
+                partialAudit
+                  ? [
+                      `${partialAudit.issues.length} issue(s) reviewed`,
+                      `${partialAudit.acceptedItems.length} verified checks`,
+                      `Audit: ${partialAudit.auditStatus.replace('_', ' ')}`,
+                    ]
+                  : ['Standing by for independent review']
+              }
+            />
+          </div>
+        </div>
+
+        {/* Reality-Check Negotiation Callout if Revisions Occurred */}
+        {plan && plan.correctionHistory.length > 0 && (
+          <div className="mt-6 rounded-2xl border border-[#F2DFB6] bg-[#FFF5DF]/70 p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#AD761D]">
+              <Sparkles className="h-4 w-4" />
+              Reality-Check Negotiation Applied
+            </div>
+            <div className="mt-2 space-y-2">
               {plan.correctionHistory.map((corr) => (
-                <div key={corr.round} className="mt-2.5 rounded-xl bg-[#080B14]/70 p-3 text-xs">
-                  <div className="flex items-center justify-between font-mono text-[11px] text-amber-300">
-                    <span>Round {corr.round} • {corr.responsibleAgent.toUpperCase()}</span>
-                    <span>{corr.resolved ? 'RESOLVED' : 'OPEN'}</span>
+                <div
+                  key={`${corr.round}_${corr.responsibleAgent}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3 text-xs"
+                >
+                  <div className="text-[#342B3A]">
+                    <span className="font-semibold">Round {corr.round}:</span> {corr.reason}
                   </div>
-                  <p className="mt-1 text-slate-300">{corr.reason}</p>
-                  <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-800 pt-2 font-mono text-[11px]">
-                    <div className="text-rose-300">Before: {corr.beforeSummary}</div>
-                    <div className="text-emerald-300">After: {corr.afterSummary}</div>
+                  <div className="flex items-center gap-2 font-medium">
+                    <span className="text-[#C34B55]">{corr.beforeSummary}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#9B929E]" />
+                    <span className="text-[#218653]">{corr.afterSummary}</span>
                   </div>
                 </div>
               ))}
             </div>
-          )}
+          </div>
+        )}
+      </section>
 
-          {/* Live Activity Feed */}
-          <div className="glass-panel flex max-h-[540px] flex-col rounded-2xl p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                <Activity className="h-4 w-4 text-cyan-400" />
-                Live Agent Activity Feed
-              </div>
-              <span className="font-mono text-[11px] text-slate-500">
-                {activityLog.length} events
-              </span>
-            </div>
+      {/* HUMAN-FRIENDLY ACTIVITY TIMELINE */}
+      <section className="saas-card rounded-3xl p-6 sm:p-8">
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-[#342B3A]">What is happening with your event?</h2>
+            <p className="text-xs text-[#756B78]">
+              Live plain-language updates from your three AI specialists.
+            </p>
+          </div>
+          <span className="rounded-full bg-[#FFF0F5] px-3 py-1 text-xs font-semibold text-[#B94D7A]">
+            {activityLog.length} updates
+          </span>
+        </div>
 
-            <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
-              {activityLog.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-500">
-                  Launch an event from the wizard to observe real-time agent execution logs.
-                </div>
-              ) : (
-                activityLog.map((item) => (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, x: 8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className={cn(
-                      'rounded-xl border p-3 text-xs',
-                      item.type === 'error'
-                        ? 'border-rose-500/35 bg-rose-500/10'
-                        : item.type === 'success'
-                          ? 'border-emerald-500/35 bg-emerald-500/10'
-                          : item.type === 'warning'
-                            ? 'border-amber-500/35 bg-amber-500/10'
-                            : item.type === 'handoff'
-                              ? 'border-violet-500/35 bg-violet-500/10'
-                              : 'border-slate-800 bg-[#101525]'
-                    )}
-                  >
-                    <div className="flex items-center justify-between font-mono text-[10px] text-slate-400">
-                      <span className="uppercase">{item.actor.replace('_', "'s ")}</span>
-                      <span className="flex items-center gap-1">
+        {activityLog.length === 0 ? (
+          <div className="rounded-2xl bg-[#FFF8FA] py-12 text-center text-sm text-[#756B78]">
+            Launch an event from the wizard to watch your AI team collaborate step-by-step.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {activityLog.map((item) => {
+              const isExpanded = expandedLogId === item.id;
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA]/60 p-4 transition hover:bg-white"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={cn(
+                          'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
+                          item.actor === 'mastermind'
+                            ? 'bg-[#EEE7FA] text-[#9274C9]'
+                            : item.actor === 'workhorse'
+                              ? 'bg-[#FCE4ED] text-[#D85B91]'
+                              : item.actor === 'devils_advocate'
+                                ? 'bg-[#FFF5DF] text-[#AD761D]'
+                                : 'bg-[#E8F8EF] text-[#218653]'
+                        )}
+                      >
+                        {item.actor === 'mastermind' ? (
+                          <Brain className="h-4 w-4" />
+                        ) : item.actor === 'workhorse' ? (
+                          <Wrench className="h-4 w-4" />
+                        ) : item.actor === 'devils_advocate' ? (
+                          <ShieldCheck className="h-4 w-4" />
+                        ) : (
+                          <CheckCircle2 className="h-4 w-4" />
+                        )}
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-[#342B3A]">{item.title}</div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#756B78]">{item.detail}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#9B929E]">
                         <Clock className="h-3 w-3" />
                         {item.timestamp}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedLogId(isExpanded ? null : item.id)}
+                        className="rounded-lg p-1 text-[#9B929E] hover:bg-[#FCE4ED] hover:text-[#B94D7A]"
+                        aria-label="Toggle technical details"
+                      >
+                        {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                      </button>
                     </div>
-                    <div className="mt-1 font-semibold text-white">{item.title}</div>
-                    <p className="mt-0.5 leading-relaxed text-slate-300">{item.detail}</p>
-                  </motion.div>
-                ))
-              )}
-            </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="mt-3 rounded-xl border border-[#F0E3EA] bg-white p-3 font-mono text-[11px] text-[#756B78]">
+                      Actor: {item.actor} • Type: {item.type} • Event ID: {item.id}
+                    </div>
+                  )}
+                </motion.div>
+              );
+            })}
           </div>
-        </div>
-      </div>
+        )}
+      </section>
     </div>
   );
 };
 
-interface AgentCardProps {
+interface SpecialistCardProps {
   name: string;
   role: string;
-  accent: 'violet' | 'blue' | 'amber';
+  description: string;
+  theme: 'lavender' | 'pink' | 'peach';
   icon: React.ComponentType<{ className?: string }>;
   status: AgentCardStatus;
-  currentTask: string;
-  summary: string;
+  currentActivity: string;
+  highlights: string[];
 }
 
-const AgentCard: React.FC<AgentCardProps> = ({
+const SpecialistCard: React.FC<SpecialistCardProps> = ({
   name,
   role,
-  accent,
+  description,
+  theme,
   icon: Icon,
   status,
-  currentTask,
-  summary,
+  currentActivity,
+  highlights,
 }) => {
-  const isActive = status === 'WORKING' || status === 'THINKING' || status === 'REVIEWING' || status === 'REVISING';
-  const borderClass =
-    accent === 'violet'
-      ? isActive
-        ? 'border-violet-500 shadow-lg shadow-violet-500/20'
-        : 'border-violet-500/30'
-      : accent === 'blue'
-        ? isActive
-          ? 'border-blue-500 shadow-lg shadow-blue-500/20'
-          : 'border-blue-500/30'
-        : isActive
-          ? 'border-amber-500 shadow-lg shadow-amber-500/20'
-          : 'border-amber-500/30';
+  const isActive = status === 'THINKING' || status === 'WORKING' || status === 'REVIEWING' || status === 'REVISING';
+  const pill = getStatusPill(status);
 
-  const iconBg =
-    accent === 'violet'
-      ? 'bg-violet-500/20 text-violet-400'
-      : accent === 'blue'
-        ? 'bg-blue-500/20 text-blue-400'
-        : 'bg-amber-500/20 text-amber-400';
+  const surface =
+    theme === 'lavender'
+      ? 'bg-[#EEE7FA]/65 border-[#D9CCF2]'
+      : theme === 'pink'
+        ? 'bg-[#FFF0F5] border-[#F6D3E1]'
+        : 'bg-[#FFF5DF]/80 border-[#F2DFB6]';
+
+  const iconColor =
+    theme === 'lavender' ? 'text-[#9274C9]' : theme === 'pink' ? 'text-[#D85B91]' : 'text-[#AD761D]';
 
   return (
     <motion.div
-      layout
-      className={cn('glass-panel rounded-2xl border p-4 transition-all', borderClass)}
+      animate={isActive ? { scale: [1, 1.01, 1] } : { scale: 1 }}
+      transition={isActive ? { duration: 2, repeat: Infinity, ease: 'easeInOut' } : undefined}
+      className={cn(
+        'flex h-full flex-col justify-between rounded-3xl border p-5 transition',
+        surface,
+        isActive && 'ring-2 ring-[#D85B91]/40 shadow-md'
+      )}
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <div className={cn('relative flex h-10 w-10 items-center justify-center rounded-xl', iconBg)}>
-            <Icon className="h-5 w-5" />
-            {isActive && (
-              <span className="absolute -right-1 -top-1 flex h-3 w-3">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
-                <span className="relative inline-flex h-3 w-3 rounded-full bg-current" />
-              </span>
-            )}
+      <div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <div className={cn('flex h-11 w-11 items-center justify-center rounded-2xl bg-white shadow-sm', iconColor)}>
+              <Icon className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-[#342B3A]">{name}</h3>
+              <div className="text-xs font-medium text-[#756B78]">{role}</div>
+            </div>
           </div>
-          <div>
-            <div className="text-sm font-bold text-white">{name}</div>
-            <div className="text-xs text-slate-400">{role}</div>
-          </div>
+          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', pill.cls)}>
+            {pill.label}
+          </span>
         </div>
-        <span
-          className={cn(
-            'rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider',
-            getStatusBadgeClass(status)
-          )}
-        >
-          {status}
-        </span>
+
+        <p className="mt-3 text-xs leading-relaxed text-[#756B78]">{description}</p>
+
+        <div className="mt-4 rounded-2xl bg-white/90 p-3 text-xs font-medium text-[#342B3A]">
+          {currentActivity}
+        </div>
       </div>
 
-      <div className="mt-3 rounded-xl bg-[#080B14]/70 px-3 py-2 text-xs text-slate-200">
-        {currentTask}
-      </div>
-      <div className="mt-2 font-mono text-[11px] text-slate-400">{summary}</div>
+      <ul className="mt-4 space-y-1 border-t border-black/5 pt-3 text-xs text-[#756B78]">
+        {highlights.map((h, i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D85B91]" />
+            <span>{h}</span>
+          </li>
+        ))}
+      </ul>
     </motion.div>
   );
 };
 
-const HandoffConnector: React.FC<{
-  active: boolean;
-  label: string;
-  tone: 'blue' | 'cyan' | 'amber';
-  reverse?: boolean;
-}> = ({ active, label, tone, reverse }) => {
-  const dotColor =
-    tone === 'amber' ? 'bg-amber-400' : tone === 'cyan' ? 'bg-cyan-400' : 'bg-blue-400';
-
-  return (
-    <div className="flex items-center gap-3 px-4 py-0.5">
-      <div className="relative h-6 w-0.5 bg-slate-700">
-        {active && (
-          <motion.div
-            animate={{ y: reverse ? ['100%', '0%'] : ['0%', '100%'] }}
-            transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
-            className={cn('absolute -left-1 h-2.5 w-2.5 rounded-full', dotColor)}
-          />
-        )}
-      </div>
-      <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-        <ArrowRight className={cn('h-3.5 w-3.5', reverse && 'rotate-180 text-amber-400')} />
-        <span className={active ? 'text-slate-200' : ''}>{label}</span>
-      </div>
-    </div>
-  );
-};
+const CurvedConnector: React.FC<{ active: boolean; reverse?: boolean; color: string }> = ({
+  active,
+  reverse,
+  color,
+}) => (
+  <div className="relative flex w-full items-center justify-center">
+    <svg viewBox="0 0 60 32" className="h-8 w-full overflow-visible" aria-hidden="true">
+      <path
+        d="M 2 16 Q 30 2 58 16"
+        fill="none"
+        stroke={active ? color : '#E5D7DF'}
+        strokeWidth="2.5"
+        strokeDasharray={active ? 'none' : '4 4'}
+      />
+      {active && (
+        <motion.circle
+          r="4"
+          fill={color}
+          initial={{ offsetDistance: reverse ? '100%' : '0%' }}
+          animate={{ offsetDistance: reverse ? '0%' : '100%' }}
+          transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
+          style={{ offsetPath: 'path("M 2 16 Q 30 2 58 16")' }}
+        />
+      )}
+    </svg>
+  </div>
+);

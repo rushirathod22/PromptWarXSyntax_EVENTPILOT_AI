@@ -5,7 +5,7 @@ import {
   ArrowRight,
   Brain,
   Wrench,
-  ShieldAlert,
+  ShieldCheck,
   CheckCircle2,
   Flame,
   CalendarClock,
@@ -13,7 +13,6 @@ import {
   GitCompare,
   Users,
   IndianRupee,
-  Compass,
 } from 'lucide-react';
 import { PRESET_EVENT_TYPES } from '../types';
 
@@ -21,9 +20,6 @@ interface LandingPageProps {
   onStartPlanning: (prefill?: { eventType?: string; budget?: number; guestCount?: number }) => void;
   onOpenPrompts: () => void;
 }
-
-const HERO_BG_IMAGE =
-  'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1920&q=80';
 
 const EVENT_CATEGORIES = [
   {
@@ -75,53 +71,53 @@ const POPULAR_PILLS = ['College Fest', 'Wedding', 'Hackathon', 'Conference', 'Bi
 const FOUR_STEPS = [
   {
     num: '01',
-    title: 'Share 4 Event Inputs',
-    desc: 'Select any event type, target date, INR budget ceiling, and expected guest count in seconds.',
+    title: 'Share 4 Event Details',
+    desc: 'Pick any event type, target date, INR budget ceiling, and expected guest count.',
   },
   {
     num: '02',
     title: 'Mastermind Strategizes',
-    desc: 'Chief Strategist decomposes your event into ordered tasks, dependencies, and an event-day agenda.',
+    desc: 'Your Event Strategist breaks the event into tasks, deadlines, and a clear day schedule.',
   },
   {
     num: '03',
-    title: 'Workhorse Budgets & Plans',
-    desc: 'Execution Manager builds an itemized INR budget, guest-scaled resources, and 3-phase checklist.',
+    title: 'Workhorse Prepares',
+    desc: 'Your Execution Manager allocates the INR budget, resources, and actionable checklist.',
   },
   {
     num: '04',
     title: "Devil's Advocate Verifies",
-    desc: 'Independent Auditor catches overruns or schedule overlaps and forces revisions before approval.',
+    desc: 'Your Quality Checker catches overruns or overlaps and requests fixes before approval.',
   },
 ];
 
 const AGENTS = [
   {
-    name: 'MASTERMIND',
-    role: 'Chief Event Strategist',
-    color: 'from-violet-500/20 to-violet-600/5 border-violet-500/40',
-    badge: 'text-violet-300 bg-violet-500/15 border-violet-500/30',
+    name: 'Mastermind',
+    role: 'Your Event Strategist',
+    surface: 'bg-[#EEE7FA]/60 border-[#D9CCF2]',
+    iconBg: 'bg-white text-[#9274C9]',
+    badge: 'bg-white text-[#9274C9]',
     icon: Brain,
-    iconColor: 'text-violet-400',
-    desc: 'Decomposes your event into chronological preparation tasks, dependencies, milestones, and a conflict-free event-day agenda.',
+    desc: 'I organize your event into manageable tasks, establish dependencies, and create a realistic schedule.',
   },
   {
-    name: 'WORKHORSE',
-    role: 'Event Execution Manager',
-    color: 'from-blue-500/20 to-blue-600/5 border-blue-500/40',
-    badge: 'text-blue-300 bg-blue-500/15 border-blue-500/30',
+    name: 'Workhorse',
+    role: 'Your Execution Manager',
+    surface: 'bg-[#FFF0F5] border-[#F6D3E1]',
+    iconBg: 'bg-white text-[#D85B91]',
+    badge: 'bg-white text-[#B94D7A]',
     icon: Wrench,
-    iconColor: 'text-blue-400',
-    desc: 'Executes the strategy into an itemized INR budget, guest-scaled resource list, and a 3-phase actionable checklist.',
+    desc: 'I organize the budget in INR, estimate expenses per guest, and prepare your step-by-step event checklist.',
   },
   {
-    name: "DEVIL'S ADVOCATE",
-    role: 'Independent Event Auditor',
-    color: 'from-amber-500/20 to-orange-600/5 border-amber-500/40',
-    badge: 'text-amber-300 bg-amber-500/15 border-amber-500/30',
-    icon: ShieldAlert,
-    iconColor: 'text-amber-400',
-    desc: 'Challenges every number, deadline, and dependency. Rejects budget overruns or overlaps and forces targeted revisions.',
+    name: "Devil's Advocate",
+    role: 'Your Quality Checker',
+    surface: 'bg-[#FFF5DF]/80 border-[#F2DFB6]',
+    iconBg: 'bg-white text-[#AD761D]',
+    badge: 'bg-white text-[#AD761D]',
+    icon: ShieldCheck,
+    desc: 'I independently check the plan for mistakes, budget overruns, and scheduling risks before approving.',
   },
 ];
 
@@ -143,171 +139,161 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#080B14] text-[#F8FAFC]">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080B14]/80 backdrop-blur-xl">
+    <div className="min-h-screen bg-white text-[#342B3A]">
+      {/* White Top Navigation */}
+      <header className="sticky top-0 z-40 border-b border-[#F0E3EA] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 via-violet-500 to-blue-500 shadow-lg shadow-rose-500/20">
-              <Sparkles className="h-5 w-5 text-white" />
+            <div className="cta-gradient flex h-9 w-9 items-center justify-center rounded-xl shadow-sm">
+              <Sparkles className="h-4 w-4 text-white" />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-white">EventPilot AI</span>
-              <span className="ml-2 hidden rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[10px] font-medium text-slate-300 sm:inline-block">
-                All-Event Planning Platform
-              </span>
+              <span className="text-base font-bold tracking-tight text-[#342B3A]">EventPilot AI</span>
+              <p className="hidden text-xs text-[#756B78] sm:block">
+                Three Agents. One Verified Event Plan.
+              </p>
             </div>
           </div>
 
-          <nav aria-label="Landing navigation" className="hidden items-center gap-6 text-xs font-medium text-slate-300 md:flex">
-            <a href="#categories" className="transition hover:text-white">
-              Event Categories
+          <nav aria-label="Primary navigation" className="hidden items-center gap-7 text-sm font-medium text-[#756B78] md:flex">
+            <a href="#categories" className="transition hover:text-[#D85B91]">
+              Event Types
             </a>
-            <a href="#how-it-works" className="transition hover:text-white">
+            <a href="#how-it-works" className="transition hover:text-[#D85B91]">
               How It Works
             </a>
-            <a href="#agents-trio" className="transition hover:text-white">
-              Agent Trio
+            <a href="#agents-trio" className="transition hover:text-[#D85B91]">
+              AI Specialists
             </a>
-            <button onClick={onOpenPrompts} className="inline-flex items-center gap-1 transition hover:text-white">
-              <FileCode2 className="h-3.5 w-3.5 text-violet-400" />
+            <button onClick={onOpenPrompts} className="inline-flex items-center gap-1.5 transition hover:text-[#D85B91]">
+              <FileCode2 className="h-4 w-4 text-[#9274C9]" />
               Prompt Docs
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => onStartPlanning()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-600 via-violet-600 to-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-rose-600/20 transition hover:brightness-110"
-            >
-              <Compass className="h-3.5 w-3.5" />
-              Plan My Event
-            </button>
-          </div>
+          <button
+            onClick={() => onStartPlanning()}
+            className="cta-gradient inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition"
+          >
+            Build My Event Plan
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       </header>
 
-      {/* Hero Section with Full-Bleed Atmospheric Event Photography */}
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${HERO_BG_IMAGE})` }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-[#080B14]/80 via-[#080B14]/80 to-[#080B14]"
-          aria-hidden="true"
-        />
+      {/* Soft Blush Hero Section */}
+      <section className="bg-soft-gradient relative overflow-hidden border-b border-[#F0E3EA]">
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:pb-24 lg:pt-20">
+          <div className="mx-auto max-w-4xl text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#F0E3EA] bg-[#FFF0F5] px-4 py-1.5 text-xs font-semibold text-[#B94D7A]"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#D85B91]" />
+              <span>Three Agents. One Verified Event Plan.</span>
+            </motion.div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:pb-24 lg:pt-24">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md"
-          >
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span>Three Agents. One Verified Event Plan. • Weddings, Fests, Hackathons & Corporate</span>
-          </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.06 }}
+              className="text-4xl font-extrabold tracking-tight text-[#342B3A] sm:text-6xl"
+            >
+              Your Event Deserves More Than a Plan.
+            </motion.h1>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.06 }}
-            className="max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl"
-          >
-            Your Event Deserves More Than a Plan.
-          </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.12 }}
+              className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#756B78] sm:text-lg"
+            >
+              Three specialized AI agents collaborate, challenge decisions, and correct planning
+              mistakes to deliver an event plan you can actually use—for Weddings, College Fests,
+              Hackathons, Conferences, and more.
+            </motion.p>
+          </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.14 }}
-            className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg"
-          >
-            Three specialized AI agents collaborate, challenge decisions, and correct planning
-            mistakes to deliver an execution-ready event plan—whether it&apos;s a Wedding, College
-            Fest, Hackathon, or Corporate Conference.
-          </motion.p>
-
-          {/* Reference-Inspired Quick Event Launcher Bar */}
+          {/* Interactive Quick Event Launcher Card */}
           <motion.form
             onSubmit={handleQuickExplore}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.22 }}
-            className="mt-8 grid max-w-4xl grid-cols-1 gap-2 rounded-2xl border border-white/15 bg-[#0B0F1C]/90 p-2.5 shadow-2xl backdrop-blur-xl sm:grid-cols-12"
+            transition={{ duration: 0.5, delay: 0.18 }}
+            className="saas-card mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-3 rounded-3xl p-3 sm:grid-cols-12"
           >
-            <div className="rounded-xl bg-[#151D30]/80 px-3.5 py-2 sm:col-span-4">
-              <label htmlFor="hero-event-type" className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Event Category
+            <div className="rounded-2xl bg-[#FFF8FA] px-4 py-2.5 sm:col-span-4">
+              <label htmlFor="hero-event-type" className="block text-xs font-semibold text-[#756B78]">
+                Event Type
               </label>
               <select
                 id="hero-event-type"
                 value={quickType}
                 onChange={(e) => setQuickType(e.target.value)}
-                className="mt-0.5 w-full bg-transparent text-sm font-medium text-white focus:outline-none"
+                className="mt-1 w-full bg-transparent text-sm font-semibold text-[#342B3A] focus:outline-none"
               >
                 {PRESET_EVENT_TYPES.filter((t) => t !== 'Custom Event').map((type) => (
-                  <option key={type} value={type} className="bg-[#101525] text-white">
+                  <option key={type} value={type}>
                     {type}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="rounded-xl bg-[#151D30]/80 px-3.5 py-2 sm:col-span-3">
-              <label htmlFor="hero-budget" className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="rounded-2xl bg-[#FFF8FA] px-4 py-2.5 sm:col-span-3">
+              <label htmlFor="hero-budget" className="block text-xs font-semibold text-[#756B78]">
                 Budget (INR)
               </label>
-              <div className="mt-0.5 flex items-center gap-1">
-                <IndianRupee className="h-3.5 w-3.5 text-emerald-400" />
+              <div className="mt-1 flex items-center gap-1">
+                <IndianRupee className="h-3.5 w-3.5 text-[#D85B91]" />
                 <input
                   id="hero-budget"
                   type="number"
                   min={1000}
                   value={quickBudget}
                   onChange={(e) => setQuickBudget(e.target.value)}
-                  className="w-full bg-transparent font-mono text-sm font-medium text-white focus:outline-none"
+                  className="w-full bg-transparent text-sm font-semibold text-[#342B3A] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#151D30]/80 px-3.5 py-2 sm:col-span-2">
-              <label htmlFor="hero-guests" className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="rounded-2xl bg-[#FFF8FA] px-4 py-2.5 sm:col-span-2">
+              <label htmlFor="hero-guests" className="block text-xs font-semibold text-[#756B78]">
                 Guests
               </label>
-              <div className="mt-0.5 flex items-center gap-1">
-                <Users className="h-3.5 w-3.5 text-blue-400" />
+              <div className="mt-1 flex items-center gap-1">
+                <Users className="h-3.5 w-3.5 text-[#9274C9]" />
                 <input
                   id="hero-guests"
                   type="number"
                   min={1}
                   value={quickGuests}
                   onChange={(e) => setQuickGuests(e.target.value)}
-                  className="w-full bg-transparent font-mono text-sm font-medium text-white focus:outline-none"
+                  className="w-full bg-transparent text-sm font-semibold text-[#342B3A] focus:outline-none"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-violet-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:brightness-110 sm:col-span-3"
+              className="cta-gradient inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-md transition sm:col-span-3"
             >
-              Build Plan
+              Plan Event
               <ArrowRight className="h-4 w-4" />
             </button>
           </motion.form>
 
           {/* Popular Event Pills */}
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-slate-400">Popular:</span>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
+            <span className="font-medium text-[#9B929E]">Popular events:</span>
             {POPULAR_PILLS.map((pill) => (
               <button
                 key={pill}
                 type="button"
                 onClick={() => onStartPlanning({ eventType: pill })}
-                className="rounded-full border border-white/15 bg-black/40 px-3 py-1 text-slate-200 backdrop-blur-md transition hover:border-rose-400/60 hover:bg-rose-500/20 hover:text-white"
+                className="rounded-full border border-[#F0E3EA] bg-white px-3.5 py-1.5 font-medium text-[#756B78] transition hover:border-[#D85B91] hover:bg-[#FFF0F5] hover:text-[#B94D7A]"
               >
                 {pill}
               </button>
@@ -316,33 +302,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Event Categories Showcase (All Event Types — Inspired by Reference Screenshot 3) */}
-      <section id="categories" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      {/* Visual Event Categories (All Event Types) */}
+      <section id="categories" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-xs font-bold uppercase tracking-widest text-rose-400">
-              Built For Every Occasion
-            </div>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Plan Any Event With Verified Precision
+            <span className="text-xs font-bold uppercase tracking-wider text-[#D85B91]">
+              Every Occasion Covered
+            </span>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+              Plan Any Event With Confidence
             </h2>
           </div>
           <button
             onClick={() => onStartPlanning()}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition hover:text-white"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B94D7A] transition hover:text-[#D85B91]"
           >
-            Custom Event Wizard
-            <ArrowRight className="h-3.5 w-3.5" />
+            Open Full Event Wizard
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {EVENT_CATEGORIES.map((cat) => (
             <button
               key={cat.title}
               type="button"
               onClick={() => onStartPlanning({ eventType: cat.eventType })}
-              className="group relative h-52 overflow-hidden rounded-2xl border border-slate-800 text-left transition hover:-translate-y-1 hover:border-violet-500/50"
+              className="group relative h-56 overflow-hidden rounded-3xl border border-[#F0E3EA] text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
               <img
                 src={cat.image}
@@ -350,56 +336,61 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#080B14] via-[#080B14]/55 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <div className="text-base font-bold text-white">{cat.title}</div>
-                <div className="mt-0.5 text-xs text-slate-300">{cat.subtitle}</div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#342B3A]/90 via-[#342B3A]/35 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6">
+                <div className="text-lg font-bold text-white">{cat.title}</div>
+                <div className="mt-1 text-xs text-white/85">{cat.subtitle}</div>
               </div>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Four Steps Editorial Light Section (Inspired by Reference Screenshot 2) */}
-      <section id="how-it-works" className="bg-slate-50 py-16 text-slate-900">
+      {/* Four Steps Blush Surface Section */}
+      <section id="how-it-works" className="border-y border-[#F0E3EA] bg-[#FFF8FA] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="text-xs font-bold uppercase tracking-widest text-rose-600">
-            How It Works
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#D85B91]">
+              How It Works
+            </span>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+              Four Steps to a Verified Event Plan
+            </h2>
+            <p className="mt-2 text-sm text-[#756B78]">
+              From your four initial details to an audited schedule, budget, and checklist.
+            </p>
           </div>
-          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Four Steps to a Verified Event Plan
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            From your initial four inputs to an independently audited execution dossier with zero guesswork.
-          </p>
 
-          <div className="mt-10 grid gap-8 md:grid-cols-4">
+          <div className="mt-12 grid gap-8 md:grid-cols-4">
             {FOUR_STEPS.map((step, idx) => (
               <div key={step.num} className="relative">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 font-mono text-sm font-bold text-rose-600 ring-4 ring-rose-50">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FCE4ED] font-mono text-sm font-bold text-[#B94D7A]">
                     {step.num}
                   </span>
                   {idx < FOUR_STEPS.length - 1 && (
-                    <div className="hidden h-px flex-1 bg-rose-200 md:block" />
+                    <div className="hidden h-px flex-1 bg-[#F0E3EA] md:block" />
                   )}
                 </div>
-                <h3 className="mt-4 text-base font-bold text-slate-900">{step.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{step.desc}</p>
+                <h3 className="mt-4 text-base font-bold text-[#342B3A]">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#756B78]">{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Three-Agent Architecture & Core Innovations */}
-      <section id="agents-trio" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="mb-10 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Meet the Agent Trio
+      {/* Meet the Three AI Specialists */}
+      <section id="agents-trio" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="mb-12 text-center">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#9274C9]">
+            Collaborative Intelligence
+          </span>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+            Meet Your Three AI Specialists
           </h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Separate backend agents, separate system prompts, and an independent deterministic quality gate.
+          <p className="mx-auto mt-2 max-w-xl text-sm text-[#756B78]">
+            Instead of trusting one AI response, three dedicated specialists plan, budget, and audit your event together.
           </p>
         </div>
 
@@ -409,75 +400,78 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             return (
               <motion.div
                 key={agent.name}
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
-                className={`rounded-2xl border bg-gradient-to-b p-6 ${agent.color}`}
+                className={`rounded-3xl border p-7 transition hover:-translate-y-1 hover:shadow-md ${agent.surface}`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#080B14]/80 ring-1 ring-white/10">
-                    <Icon className={`h-6 w-6 ${agent.iconColor}`} />
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm ${agent.iconBg}`}>
+                    <Icon className="h-6 w-6" />
                   </div>
-                  <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${agent.badge}`}>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold shadow-sm ${agent.badge}`}>
                     {agent.role}
                   </span>
                 </div>
-                <h3 className="mt-5 text-lg font-bold text-white">{agent.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">{agent.desc}</p>
+                <h3 className="mt-5 text-xl font-bold text-[#342B3A]">{agent.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#756B78]">{agent.desc}</p>
               </motion.div>
             );
           })}
         </div>
 
-        {/* Core Differentiators */}
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          <div className="glass-panel rounded-2xl p-6">
-            <GitCompare className="h-6 w-6 text-amber-400" />
-            <h3 className="mt-4 text-base font-semibold text-white">Reality-Check Negotiation</h3>
-            <p className="mt-2 text-sm text-slate-400">
-              Overruns and schedule overlaps trigger explicit auditor rejection and targeted agent revision.
+        {/* Core Capabilities */}
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="saas-card rounded-3xl p-6">
+            <GitCompare className="h-6 w-6 text-[#D85B91]" />
+            <h3 className="mt-4 text-base font-bold text-[#342B3A]">Reality-Check Negotiation</h3>
+            <p className="mt-1.5 text-sm text-[#756B78]">
+              Budget overruns and schedule overlaps are automatically flagged and sent back for revision.
             </p>
           </div>
-          <div className="glass-panel rounded-2xl p-6">
-            <CalendarClock className="h-6 w-6 text-cyan-400" />
-            <h3 className="mt-4 text-base font-semibold text-white">Date-Aware Engine</h3>
-            <p className="mt-2 text-sm text-slate-400">
-              Automatically adapts between Normal, Accelerated, and Rapid-Execution modes based on days remaining.
+          <div className="saas-card rounded-3xl p-6">
+            <CalendarClock className="h-6 w-6 text-[#9274C9]" />
+            <h3 className="mt-4 text-base font-bold text-[#342B3A]">Date-Aware Planning</h3>
+            <p className="mt-1.5 text-sm text-[#756B78]">
+              Adapts timelines automatically between Normal, Accelerated, and Rapid-Execution modes.
             </p>
           </div>
-          <div className="glass-panel rounded-2xl p-6">
-            <Flame className="h-6 w-6 text-rose-400" />
-            <h3 className="mt-4 text-base font-semibold text-white">EventPilot Crisis Lab</h3>
-            <p className="mt-2 text-sm text-slate-400">
-              Stress-test your plan against a 20% budget cut, rain disruption, or 20% guest surge without losing the original.
+          <div className="saas-card rounded-3xl p-6">
+            <Flame className="h-6 w-6 text-[#AD761D]" />
+            <h3 className="mt-4 text-base font-bold text-[#342B3A]">What-If Crisis Simulator</h3>
+            <p className="mt-1.5 text-sm text-[#756B78]">
+              Test how your plan handles a 20% budget drop, rain, or guest surge without losing your original plan.
             </p>
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="mx-auto max-w-5xl px-4 pb-20 pt-4 text-center sm:px-6">
-        <div className="glass-elevated rounded-3xl p-8 sm:p-12">
-          <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+      <section className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">
+        <div className="agent-gradient rounded-3xl border border-[#F0E3EA] p-8 text-center shadow-sm sm:p-14">
+          <div className="mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-[#218653] shadow-sm">
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Deterministic Validation Verified
+            Deterministic Validation Built-In
           </div>
-          <h2 className="text-2xl font-bold text-white sm:text-3xl">
-            Don&apos;t just generate an event plan. Challenge it, correct it, and execute.
+          <h2 className="text-2xl font-extrabold text-[#342B3A] sm:text-3xl">
+            Don&apos;t just generate an event plan. Challenge it, refine it, and execute.
           </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-[#756B78]">
+            Enter four simple details and watch Mastermind, Workhorse, and Devil&apos;s Advocate build your verified event plan.
+          </p>
           <button
             onClick={() => onStartPlanning()}
-            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 via-violet-600 to-blue-600 px-8 py-3.5 text-sm font-semibold text-white shadow-xl transition hover:brightness-110"
+            className="cta-gradient mt-7 inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold text-white shadow-md transition"
           >
-            Launch Event Wizard
+            Start Planning Now
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </section>
 
-      <footer className="border-t border-slate-800/70 py-8 text-center text-xs text-slate-500">
-        EventPilot AI • Built for PromptWars x Syntax Squad • Google Gemini API + Deterministic Validation
+      <footer className="border-t border-[#F0E3EA] bg-[#FFF8FA] py-8 text-center text-xs text-[#756B78]">
+        EventPilot AI • Three Agents. One Verified Event Plan. • Built for PromptWars x Syntax Squad
       </footer>
     </div>
   );

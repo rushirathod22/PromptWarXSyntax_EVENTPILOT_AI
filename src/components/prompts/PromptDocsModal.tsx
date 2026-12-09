@@ -12,9 +12,9 @@ interface PromptDocsModalProps {
 }
 
 const TABS = [
-  { id: 'mastermind', label: 'Mastermind Prompt', color: 'text-violet-400', content: MASTERMIND_SYSTEM_PROMPT },
-  { id: 'workhorse', label: 'Workhorse Prompt', color: 'text-blue-400', content: WORKHORSE_SYSTEM_PROMPT },
-  { id: 'devils_advocate', label: "Devil's Advocate Prompt", color: 'text-amber-400', content: DEVILS_ADVOCATE_SYSTEM_PROMPT },
+  { id: 'mastermind', label: 'Mastermind', badge: 'bg-[#EEE7FA] text-[#9274C9]', content: MASTERMIND_SYSTEM_PROMPT },
+  { id: 'workhorse', label: 'Workhorse', badge: 'bg-[#FCE4ED] text-[#B94D7A]', content: WORKHORSE_SYSTEM_PROMPT },
+  { id: 'devils_advocate', label: "Devil's Advocate", badge: 'bg-[#FFF5DF] text-[#AD761D]', content: DEVILS_ADVOCATE_SYSTEM_PROMPT },
 ] as const;
 
 export const PromptDocsModal: React.FC<PromptDocsModalProps> = ({ open, onClose }) => {
@@ -32,56 +32,63 @@ export const PromptDocsModal: React.FC<PromptDocsModalProps> = ({ open, onClose 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="glass-elevated flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-700/50 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <FileCode2 className="h-5 w-5 text-violet-400" />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#342B3A]/40 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="prompt-docs-title"
+    >
+      <div className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-[#F0E3EA] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#F0E3EA] px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEE7FA] text-[#9274C9]">
+              <FileCode2 className="h-5 w-5" />
+            </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-100">
-                Agent Prompt Architecture (Judge Inspection)
+              <h2 id="prompt-docs-title" className="text-base font-bold text-[#342B3A]">
+                Agent Prompt Architecture
               </h2>
-              <p className="text-xs text-slate-400">
-                Actual system instructions & structured JSON contracts used by EventPilot AI
+              <p className="text-xs text-[#756B78]">
+                System instructions & structured JSON contracts used by the three AI specialists
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+            className="rounded-xl p-2 text-[#756B78] transition hover:bg-[#FFF0F5] hover:text-[#342B3A]"
             aria-label="Close prompt documentation"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex items-center justify-between border-b border-slate-700/50 bg-[#101525] px-6 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0E3EA] bg-[#FFF8FA] px-6 py-3">
           <div className="flex gap-2">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                   activeTab === tab.id
-                    ? 'bg-slate-800 text-slate-100 ring-1 ring-slate-600'
-                    : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                    ? `${tab.badge} ring-1 ring-inset ring-black/5`
+                    : 'text-[#756B78] hover:bg-white hover:text-[#342B3A]'
                 }`}
               >
-                <span className={activeTab === tab.id ? tab.color : ''}>{tab.label}</span>
+                {tab.label}
               </button>
             ))}
           </div>
           <button
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E3EA] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#342B3A] transition hover:border-[#D85B91]"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#218653]" /> : <Copy className="h-3.5 w-3.5 text-[#D85B91]" />}
             {copied ? 'Copied' : 'Copy Prompt'}
           </button>
         </div>
 
         <div className="overflow-y-auto p-6">
-          <pre className="whitespace-pre-wrap rounded-xl border border-slate-800 bg-[#080B14] p-4 font-mono text-xs leading-relaxed text-slate-300">
+          <pre className="whitespace-pre-wrap rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-5 font-mono text-xs leading-relaxed text-[#342B3A]">
             {current.content}
           </pre>
         </div>
