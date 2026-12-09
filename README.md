@@ -47,7 +47,7 @@ EventPilot AI transforms **4 basic inputs** (Event Type, Event Date, Total Budge
    ```
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    PORT=3001
    ```
    *(If `GEMINI_API_KEY` is not set, the app provides an explicitly labelled **Demo Mode (Simulated)** so you can still test the full Reality-Check Negotiation Engine.)*

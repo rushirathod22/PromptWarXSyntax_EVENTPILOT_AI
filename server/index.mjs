@@ -6,7 +6,8 @@ dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || DEFAULT_MODEL;
 
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
@@ -40,28 +41,36 @@ app.post('/api/agent', async (req, res) => {
   const timeout = setTimeout(() => controller.abort(), 50000);
 
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: systemInstruction }],
-        },
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: userPrompt }],
+    let usedModel = GEMINI_MODEL;
+    const callGemini = async (modelName) => {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{ text: systemInstruction }],
           },
-        ],
-        generationConfig: {
-          temperature,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: userPrompt }],
+            },
+          ],
+          generationConfig: {
+            temperature,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+    };
+
+    let response = await callGemini(usedModel);
+    if (response.status === 404 && usedModel !== DEFAULT_MODEL) {
+      usedModel = DEFAULT_MODEL;
+      response = await callGemini(usedModel);
+    }
 
     clearTimeout(timeout);
 
@@ -86,7 +95,7 @@ app.post('/api/agent', async (req, res) => {
       });
     }
 
-    return res.json({ text, model: GEMINI_MODEL });
+    return res.json({ text, model: usedModel });
   } catch (err) {
     clearTimeout(timeout);
     const isAbort = err instanceof Error && err.name === 'AbortError';

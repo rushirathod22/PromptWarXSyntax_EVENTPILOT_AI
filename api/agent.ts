@@ -4,7 +4,7 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({
       ok: true,
       geminiConfigured: configured,
-      model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     });
   }
 
@@ -20,7 +20,8 @@ export default async function handler(req: any, res: any) {
     });
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const defaultModel = 'gemini-3.5-flash-lite';
+  let model = process.env.GEMINI_MODEL || defaultModel;
   const { systemInstruction, userPrompt, temperature = 0.25 } = req.body ?? {};
   if (!systemInstruction || !userPrompt) {
     return res.status(400).json({ error: 'INVALID_REQUEST', message: 'systemInstruction and userPrompt are required.' });
