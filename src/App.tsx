@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, lazy, Suspense } from 'react';
+import { MotionConfig } from 'framer-motion';
 import type {
   AgentCardStatus,
   AgentHandoff,
@@ -17,12 +18,14 @@ import { PromptDocsModal } from './components/prompts/PromptDocsModal';
 import { LandingPage } from './pages/LandingPage';
 import { EventSetupPage } from './pages/EventSetupPage';
 import { CommandCenterPage } from './pages/CommandCenterPage';
-import { SchedulePage } from './pages/SchedulePage';
-import { BudgetPage } from './pages/BudgetPage';
-import { ChecklistPage } from './pages/ChecklistPage';
-import { AuditPage } from './pages/AuditPage';
-import { CrisisLabPage } from './pages/CrisisLabPage';
-import { FinalPlanPage } from './pages/FinalPlanPage';
+
+// Lazy-load heavy analytics & deliverable routes for fast initial bundle
+const SchedulePage = lazy(() => import('./pages/SchedulePage').then((m) => ({ default: m.SchedulePage })));
+const BudgetPage = lazy(() => import('./pages/BudgetPage').then((m) => ({ default: m.BudgetPage })));
+const ChecklistPage = lazy(() => import('./pages/ChecklistPage').then((m) => ({ default: m.ChecklistPage })));
+const AuditPage = lazy(() => import('./pages/AuditPage').then((m) => ({ default: m.AuditPage })));
+const CrisisLabPage = lazy(() => import('./pages/CrisisLabPage').then((m) => ({ default: m.CrisisLabPage })));
+const FinalPlanPage = lazy(() => import('./pages/FinalPlanPage').then((m) => ({ default: m.FinalPlanPage })));
 
 const INITIAL_AGENT_STATES: Record<AgentRole, { status: AgentCardStatus; task: string }> = {
   mastermind: { status: 'IDLE', task: 'Standing by to strategize schedule & dependencies.' },
@@ -30,9 +33,22 @@ const INITIAL_AGENT_STATES: Record<AgentRole, { status: AgentCardStatus; task: s
   devils_advocate: { status: 'IDLE', task: 'Standing by to audit & challenge outputs.' },
 };
 
+function RouteFallback() {
+  return (
+    <div className="glass-panel flex h-64 items-center justify-center rounded-2xl text-xs text-slate-400">
+      Loading workspace module...
+    </div>
+  );
+}
+
 export function App() {
   const [screen, setScreen] = useState<AppScreen>('landing');
   const [promptsOpen, setPromptsOpen] = useState(false);
+  const [setupPrefill, setSetupPrefill] = useState<{
+    eventType?: string;
+    budget?: number;
+    guestCount?: number;
+  } | null>(null);
 
   const [currentInput, setCurrentInput] = useState<EventInput | null>(null);
   const [isDemoMode, setIsDemoMode] = useState(false);
@@ -126,18 +142,21 @@ export function App() {
 
   if (screen === 'landing') {
     return (
-      <>
+      <MotionConfig reducedMotion="user">
         <LandingPage
-          onStartPlanning={() => setScreen('setup')}
+          onStartPlanning={(prefill) => {
+            setSetupPrefill(prefill ?? null);
+            setScreen('setup');
+          }}
           onOpenPrompts={() => setPromptsOpen(true)}
         />
         <PromptDocsModal open={promptsOpen} onClose={() => setPromptsOpen(false)} />
-      </>
+      </MotionConfig>
     );
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <AppShell
         activeScreen={screen}
         onNavigate={setScreen}
@@ -147,7 +166,11 @@ export function App() {
         onOpenPrompts={() => setPromptsOpen(true)}
       >
         {screen === 'setup' && (
-          <EventSetupPage onLaunch={launchOrchestration} isRunning={isRunning} />
+          <EventSetupPage
+            onLaunch={launchOrchestration}
+            isRunning={isRunning}
+            prefill={setupPrefill}
+          />
         )}
 
         {screen === 'command-center' && (
@@ -168,27 +191,24 @@ export function App() {
           />
         )}
 
-        {screen === 'schedule' && plan && (
-          <SchedulePage plan={plan} onToggleTaskStatus={handleToggleTaskStatus} />
-        )}
-
-        {screen === 'budget' && plan && <BudgetPage plan={plan} />}
-
-        {screen === 'checklist' && plan && (
-          <ChecklistPage plan={plan} onToggleChecklist={handleToggleChecklist} />
-        )}
-
-        {screen === 'audit' && plan && <AuditPage plan={plan} />}
-
-        {screen === 'crisis-lab' && plan && <CrisisLabPage originalPlan={plan} />}
-
-        {screen === 'final-plan' && plan && (
-          <FinalPlanPage plan={plan} onNavigate={setScreen} />
-        )}
+        <Suspense fallback={<RouteFallback />}>
+          {screen === 'schedule' && plan && (
+            <SchedulePage plan={plan} onToggleTaskStatus={handleToggleTaskStatus} />
+          )}
+          {screen === 'budget' && plan && <BudgetPage plan={plan} />}
+          {screen === 'checklist' && plan && (
+            <ChecklistPage plan={plan} onToggleChecklist={handleToggleChecklist} />
+          )}
+          {screen === 'audit' && plan && <AuditPage plan={plan} />}
+          {screen === 'crisis-lab' && plan && <CrisisLabPage originalPlan={plan} />}
+          {screen === 'final-plan' && plan && (
+            <FinalPlanPage plan={plan} onNavigate={setScreen} />
+          )}
+        </Suspense>
       </AppShell>
 
       <PromptDocsModal open={promptsOpen} onClose={() => setPromptsOpen(false)} />
-    </>
+    </MotionConfig>
   );
 }
 

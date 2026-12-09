@@ -20,17 +20,27 @@ import { cn } from '../utils/formatters';
 interface EventSetupPageProps {
   onLaunch: (input: EventInput, useDemoMode: boolean) => void;
   isRunning: boolean;
+  prefill?: { eventType?: string; budget?: number; guestCount?: number } | null;
 }
 
-export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunning }) => {
+export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunning, prefill }) => {
   const today = useMemo(() => getTodayISO(), []);
   const defaultDate = useMemo(() => addDaysISO(today, 21), [today]);
 
-  const [selectedPreset, setSelectedPreset] = useState<string>('College Fest');
-  const [customEventName, setCustomEventName] = useState<string>('');
+  const initialPreset =
+    prefill?.eventType && PRESET_EVENT_TYPES.includes(prefill.eventType as (typeof PRESET_EVENT_TYPES)[number])
+      ? prefill.eventType
+      : prefill?.eventType
+        ? 'Custom Event'
+        : 'College Fest';
+
+  const [selectedPreset, setSelectedPreset] = useState<string>(initialPreset);
+  const [customEventName, setCustomEventName] = useState<string>(
+    initialPreset === 'Custom Event' && prefill?.eventType ? prefill.eventType : ''
+  );
   const [eventDate, setEventDate] = useState<string>(defaultDate);
-  const [budgetStr, setBudgetStr] = useState<string>('100000');
-  const [guestsStr, setGuestsStr] = useState<string>('300');
+  const [budgetStr, setBudgetStr] = useState<string>(String(prefill?.budget ?? 100000));
+  const [guestsStr, setGuestsStr] = useState<string>(String(prefill?.guestCount ?? 300));
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [preferDemoMode, setPreferDemoMode] = useState<boolean>(false);
 

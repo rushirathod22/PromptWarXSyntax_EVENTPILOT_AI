@@ -91,12 +91,81 @@ function mergeValidationIntoIssues(
   return merged;
 }
 
+async function tryBackendStream(
+  input: EventInput,
+  callbacks: OrchestrationCallbacks
+): Promise<OrchestrationResult | null> {
+  const res = await fetch('/api/plan/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+
+  if (res.status === 404) {
+    return null; // Fallback to /api/agent serverless mode
+  }
+
+  if (!res.ok) {
+    const errPayload = await res.json().catch(() => ({}));
+    throw new Error(errPayload?.message || `Backend returned ${res.status}`);
+  }
+
+  const reader = res.body?.getReader();
+  if (!reader) return null;
+
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let finalResult: OrchestrationResult | null = null;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+
+    const chunks = buffer.split('\n\n');
+    buffer = chunks.pop() ?? '';
+
+    for (const chunk of chunks) {
+      const lines = chunk.split('\n');
+      let eventName = 'message';
+      let dataStr = '';
+      for (const line of lines) {
+        if (line.startsWith('event:')) eventName = line.slice(6).trim();
+        else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+      }
+      if (!dataStr) continue;
+      const payload = JSON.parse(dataStr);
+
+      if (eventName === 'stage') callbacks.onStageChange?.(payload.stage);
+      else if (eventName === 'agent_status')
+        callbacks.onAgentStatusChange?.(payload.agent, payload.status, payload.task);
+      else if (eventName === 'handoff') callbacks.onHandoff?.(payload);
+      else if (eventName === 'activity') callbacks.onActivity?.(payload);
+      else if (eventName === 'partial') callbacks.onPartialUpdate?.(payload);
+      else if (eventName === 'error') throw new Error(payload.message || 'Backend orchestration error');
+      else if (eventName === 'complete') finalResult = payload as OrchestrationResult;
+    }
+  }
+
+  if (!finalResult) {
+    throw new Error('Backend stream ended without returning a final event plan.');
+  }
+
+  return finalResult;
+}
+
 export async function runOrchestration(
   input: EventInput,
   options: { useDemoMode?: boolean; scenario?: CrisisScenarioType } = {},
   callbacks: OrchestrationCallbacks = {}
 ): Promise<OrchestrationResult> {
   const isDemoMode = Boolean(options.useDemoMode);
+
+  if (!isDemoMode && !options.scenario) {
+    const streamed = await tryBackendStream(input, callbacks);
+    if (streamed) return streamed;
+  }
+
   const handoffs: AgentHandoff[] = [];
   const activityLog: ActivityLogEntry[] = [];
   const correctionHistory: CorrectionRecord[] = [];
