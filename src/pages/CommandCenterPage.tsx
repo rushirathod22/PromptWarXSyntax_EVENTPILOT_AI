@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import {
   Brain,
@@ -30,6 +30,10 @@ import type {
 } from '../types';
 import { formatINR, formatDisplayDate, cn } from '../utils/formatters';
 import type { AppScreen } from '../components/layout/AppShell';
+
+const EventPilotUniverse = lazy(() =>
+  import('../components/three/EventPilotUniverse').then((m) => ({ default: m.EventPilotUniverse }))
+);
 
 interface CommandCenterPageProps {
   input: EventInput | null;
@@ -217,6 +221,29 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
           </div>
         </div>
       )}
+
+      {/* TOP 3D SIGNATURE VISUALIZATION: THE EVENTPILOT UNIVERSE */}
+      <Suspense
+        fallback={
+          <div className="flex h-72 items-center justify-center rounded-3xl border border-[#F0E3EA] bg-[#FFF8FA] text-xs font-medium text-[#756B78] sm:h-80">
+            Loading 3D EventPilot Universe...
+          </div>
+        }
+      >
+        <EventPilotUniverse
+          stage={stage}
+          mastermindStatus={agentStates.mastermind.status}
+          workhorseStatus={agentStates.workhorse.status}
+          auditorStatus={agentStates.devils_advocate.status}
+          isValidated={plan?.finalStatus === 'VALIDATED'}
+          lastRevisionTarget={
+            lastHandoff?.from === 'devils_advocate' &&
+            (lastHandoff.to === 'mastermind' || lastHandoff.to === 'workhorse')
+              ? lastHandoff.to
+              : null
+          }
+        />
+      </Suspense>
 
       {/* TOP SUMMARY CARDS */}
       <div className="grid gap-5 md:grid-cols-3">
