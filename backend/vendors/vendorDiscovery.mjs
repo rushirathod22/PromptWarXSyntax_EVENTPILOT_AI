@@ -12,6 +12,18 @@ const CATEGORY_OSM_FILTERS = {
   'Event logistics': ['["shop"~"stationery|rental|hardware"]["name"]'],
 };
 
+const CATEGORY_NOMINATIM_QUERIES = {
+  'Event venues': ['banquet hall', 'convention centre', 'hotel'],
+  'Banquet halls': ['banquet hall', 'marriage hall'],
+  'Outdoor lawns': ['garden lawn', 'resort'],
+  'Catering providers': ['caterers', 'restaurant'],
+  Decorators: ['florist', 'event decorator'],
+  Photographers: ['photo studio', 'photographer'],
+  'DJs and entertainment': ['auditorium', 'club'],
+  'Audio and lighting rentals': ['audio visual', 'electronics'],
+  'Event logistics': ['event management', 'tent house'],
+};
+
 const CATEGORY_TO_BUDGET_KEY = {
   'Event venues': 'venue',
   'Banquet halls': 'venue',
@@ -140,19 +152,18 @@ export async function discoverLocalVendors({
     .map((f) => `node${f}(around:${radiusMeters},${centerLat},${centerLon});way${f}(around:${radiusMeters},${centerLat},${centerLon});`)
     .join('\n');
 
-  const overpassQuery = `[out:json][timeout:15];(\n${unionClauses}\n);out center 25;`;
+  const overpassQuery = `[out:json][timeout:6];(\n${unionClauses}\n);out center 20;`;
 
   const overpassMirrors = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
-    'https://lz4.overpass-api.de/api/interpreter',
   ];
 
   let ovData = null;
   for (const mirror of overpassMirrors) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 10000);
+      const timer = setTimeout(() => controller.abort(), 5000);
       const ovRes = await fetch(mirror, {
         method: 'POST',
         signal: controller.signal,
@@ -165,7 +176,7 @@ export async function discoverLocalVendors({
       clearTimeout(timer);
       if (ovRes.ok) {
         ovData = await ovRes.json();
-        break;
+        if (Array.isArray(ovData?.elements) && ovData.elements.length > 0) break;
       }
     } catch {
       // try next mirror
@@ -191,6 +202,48 @@ export async function discoverLocalVendors({
 
     rawVendors.push({ el, tags, name, lat, lon });
     if (rawVendors.length >= 10) break;
+  }
+
+  // Fast reliable Nominatim fallback if Overpass is busy/timed out or returned 0
+  if (rawVendors.length === 0) {
+    const terms = CATEGORY_NOMINATIM_QUERIES[category] || ['venue', 'hotel'];
+    const viewbox = `${centerLon - 0.15},${centerLat + 0.15},${centerLon + 0.15},${centerLat - 0.15}`;
+    for (const term of terms) {
+      if (rawVendors.length >= 10) break;
+      try {
+        const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&viewbox=${encodeURIComponent(
+          viewbox
+        )}&bounded=1&q=${encodeURIComponent(`${term} ${location}`)}`;
+        const nomRes = await fetch(nomUrl, {
+          headers: { 'User-Agent': 'EventPilotAI/1.0 (PromptWars Competition)' },
+        });
+        if (!nomRes.ok) continue;
+        const nomList = await nomRes.json();
+        if (!Array.isArray(nomList)) continue;
+        for (const item of nomList) {
+          const name = (item.name || item.display_name?.split(',')[0] || '').trim();
+          if (!name || seenNames.has(name.toLowerCase())) continue;
+          const lat = Number(item.lat);
+          const lon = Number(item.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+          seenNames.add(name.toLowerCase());
+          rawVendors.push({
+            el: { type: item.osm_type || 'node', id: item.osm_id || Math.floor(Math.random() * 1e7) },
+            tags: {
+              'addr:street': item.address?.road,
+              'addr:suburb': item.address?.suburb || item.address?.neighbourhood,
+              'addr:city': item.address?.city || item.address?.town || location,
+            },
+            name,
+            lat,
+            lon,
+          });
+          if (rawVendors.length >= 10) break;
+        }
+      } catch {
+        // continue to next term
+      }
+    }
   }
 
   const previewFallbackPhoto = CATEGORY_PREVIEW_PHOTOS[category] || CATEGORY_PREVIEW_PHOTOS['Event venues'];

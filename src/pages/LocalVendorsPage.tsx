@@ -36,7 +36,8 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
   onUpdatePlan,
   onRestorePrevious,
 }) => {
-  const [locationQuery, setLocationQuery] = useState<string>(plan.input.location || '');
+  const initialCity = plan.input.location || plan.input.consultation?.city || '';
+  const [locationQuery, setLocationQuery] = useState<string>(initialCity);
   const [locationSuggestions, setLocationSuggestions] = useState<
     { displayName: string; shortName: string }[]
   >([]);
@@ -113,10 +114,11 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
 
   // Auto-discover if user already supplied a location in the Event Wizard
   useEffect(() => {
-    if (plan.input.location && !results) {
-      executeSearch(plan.input.location, selectedCategory);
+    const cityToLoad = plan.input.location || plan.input.consultation?.city;
+    if (cityToLoad && !results) {
+      executeSearch(cityToLoad, selectedCategory);
     }
-  }, [plan.input.location]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [plan.input.location, plan.input.consultation?.city]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearch = (e?: React.FormEvent) => {
     e?.preventDefault();

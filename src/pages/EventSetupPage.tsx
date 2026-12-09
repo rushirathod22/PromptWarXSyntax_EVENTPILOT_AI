@@ -43,6 +43,7 @@ import {
   createDefaultConsultation,
   estimateRealisticBudget,
 } from '../services/realisticBudgetEngine';
+import { VenueMap } from '../components/map/VenueMap';
 
 interface EventSetupPageProps {
   onLaunch: (input: EventInput, useDemoMode: boolean) => void;
@@ -109,8 +110,9 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [preferDemoMode, setPreferDemoMode] = useState<boolean>(false);
 
-  // Live venue suggestions in Step 2
+  // Live venue suggestions & map center in Step 2
   const [suggestedVenues, setSuggestedVenues] = useState<LocalVendor[]>([]);
+  const [venueCenter, setVenueCenter] = useState<{ lat: number; lon: number } | null>(null);
   const [venuesLoading, setVenuesLoading] = useState(false);
   const [venuesError, setVenuesError] = useState<string | null>(null);
   const [lastFetchedVenueKey, setLastFetchedVenueKey] = useState<string>('');
@@ -202,6 +204,9 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message || 'Could not fetch venues.');
+      if (data?.center && Number.isFinite(data.center.lat) && Number.isFinite(data.center.lon)) {
+        setVenueCenter(data.center);
+      }
       setSuggestedVenues(Array.isArray(data?.vendors) ? data.vendors : []);
       setLastFetchedVenueKey(`${cityName.trim().toLowerCase()}_${vType}`);
     } catch (err) {
@@ -758,6 +763,37 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({
                   {venuesError && (
                     <div className="mt-3 rounded-xl bg-[#FDECEC] p-2.5 text-xs text-[#C34B55]">
                       {venuesError}
+                    </div>
+                  )}
+
+                  {/* Interactive Map right inside Step 2 */}
+                  {venueCenter && (
+                    <div className="mt-3 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+                      <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F6FAFF] px-3.5 py-2 text-[11px] font-semibold text-[#0F172A]">
+                        <span>Interactive Venue Map ({suggestedVenues.length} pins in {consultation.city})</span>
+                        <span className="text-[#64748B]">Click any pin to select</span>
+                      </div>
+                      <VenueMap
+                        center={venueCenter}
+                        vendors={suggestedVenues}
+                        selectedVendorId={consultation.selectedVenue?.id}
+                        heightClass="h-56"
+                        onSelectVendor={(v) =>
+                          setConsultation({
+                            ...consultation,
+                            selectedVenue: {
+                              id: v.id,
+                              name: v.name,
+                              address: v.address,
+                              distanceKm: v.distanceKm,
+                              estimatedCostINR:
+                                v.estimatedCostINR || Math.round((Number(budgetStr) || 100000) * 0.25),
+                              sourceUrl: v.sourceUrl,
+                              photoUrl: v.photoUrl,
+                            },
+                          })
+                        }
+                      />
                     </div>
                   )}
 
