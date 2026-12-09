@@ -25,13 +25,11 @@
 
 | Resource | Link |
 |---|---|
-| Live Application | `[ADD YOUR DEPLOYED VERCEL URL]` |
+| Live Application | https://eventpilot-ai-mu.vercel.app/ |
 | GitHub Repository | https://github.com/rushirathod22/PromptWarXSyntax_EVENTPILOT_AI |
 | Prompt Documentation | [prompts/](prompts/) (also inspectable via **Prompt Docs** in-app) |
 | Architecture & Validation Docs | [docs/architecture.md](docs/architecture.md) · [docs/validation.md](docs/validation.md) |
-| LinkedIn Project Post | `[ADD YOUR LINKEDIN POST]` |
-
-> Replace `[ADD YOUR DEPLOYED VERCEL URL]` and `[ADD YOUR LINKEDIN POST]` with your public links before submitting.
+| LinkedIn Project Post | https://www.linkedin.com/feed/update/urn:li:activity:7536325658885386240/ |
 
 ---
 
