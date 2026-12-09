@@ -19,6 +19,7 @@ export interface LocalVendor {
   source: 'OpenStreetMap' | 'Google Places';
   sourceUrl: string;
   photoUrl?: string | null;
+  hasExactPhoto?: boolean;
   address: string;
   distanceKm: number | null;
   lat: number;

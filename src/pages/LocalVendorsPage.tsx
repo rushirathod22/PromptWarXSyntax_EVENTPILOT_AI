@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   MapPin,
   Search,
@@ -36,13 +36,18 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
   onRestorePrevious,
 }) => {
   const [locationQuery, setLocationQuery] = useState<string>(plan.input.location || '');
+  const [locationSuggestions, setLocationSuggestions] = useState<
+    { displayName: string; shortName: string }[]
+  >([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
   const [selectedCategory, setSelectedCategory] = useState<VendorCategory>('Event venues');
   const [categorySearch, setCategorySearch] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<VendorSearchResponse | null>(null);
   const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
-  const [filterMode, setFilterMode] = useState<'all' | 'shortlisted'>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'shortlisted' | 'within_budget'>('all');
   const [quoteInputs, setQuoteInputs] = useState<Record<string, string>>({});
   const [auditingVendorId, setAuditingVendorId] = useState<string | null>(null);
 
@@ -50,38 +55,72 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
     c.toLowerCase().includes(categorySearch.trim().toLowerCase())
   );
 
-  const handleSearch = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (locationQuery.trim().length < 2) {
-      setError('Please enter a city or neighborhood (e.g., Pune, Mumbai, Bengaluru).');
+  // Live location autocomplete suggestions
+  useEffect(() => {
+    const q = locationQuery.trim();
+    if (q.length < 2) {
+      setLocationSuggestions([]);
       return;
     }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/vendors/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          location: locationQuery.trim(),
-          category: selectedCategory,
-          eventType: plan.input.eventType,
-          guestCount: plan.input.guestCount,
-          budget: plan.input.budget,
-          budgetCategories: plan.workhorse.budgetCategories,
-        }),
-      });
-      const payload = await res.json();
-      if (!res.ok) {
-        throw new Error(payload?.message || 'Vendor discovery failed.');
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/locations/suggest?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        setLocationSuggestions(Array.isArray(data?.suggestions) ? data.suggestions : []);
+      } catch {
+        setLocationSuggestions([]);
       }
-      setResults(payload as VendorSearchResponse);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach vendor discovery service.');
-    } finally {
-      setLoading(false);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [locationQuery]);
+
+  const executeSearch = useCallback(
+    async (loc: string, cat: VendorCategory) => {
+      if (loc.trim().length < 2) {
+        setError('Please enter a city or neighborhood (e.g., Pune, Mumbai, Bengaluru).');
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch('/api/vendors/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            location: loc.trim(),
+            category: cat,
+            eventType: plan.input.eventType,
+            guestCount: plan.input.guestCount,
+            budget: plan.input.budget,
+            budgetCategories: plan.workhorse.budgetCategories,
+          }),
+        });
+        const payload = await res.json();
+        if (!res.ok) {
+          throw new Error(payload?.message || 'Vendor discovery failed.');
+        }
+        setResults(payload as VendorSearchResponse);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unable to reach vendor discovery service.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [plan.input.eventType, plan.input.guestCount, plan.input.budget, plan.workhorse.budgetCategories]
+  );
+
+  // Auto-discover if user already supplied a location in the Event Wizard
+  useEffect(() => {
+    if (plan.input.location && !results) {
+      executeSearch(plan.input.location, selectedCategory);
     }
+  }, [plan.input.location]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSearch = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setShowSuggestions(false);
+    executeSearch(locationQuery, selectedCategory);
   };
 
   const toggleShortlist = (id: string) => {
@@ -115,9 +154,11 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
     }
   };
 
-  const displayedVendors = (results?.vendors ?? []).filter((v) =>
-    filterMode === 'shortlisted' ? shortlistedIds.includes(v.id) : true
-  );
+  const displayedVendors = (results?.vendors ?? []).filter((v) => {
+    if (filterMode === 'shortlisted') return shortlistedIds.includes(v.id);
+    if (filterMode === 'within_budget') return v.budgetCompatibility === 'compatible';
+    return true;
+  });
 
   const mapEmbedUrl = results
     ? `https://www.openstreetmap.org/export/embed.html?bbox=${results.center.lon - 0.05},${results.center.lat - 0.04},${results.center.lon + 0.05},${results.center.lat + 0.04}&layer=mapnik&marker=${results.center.lat},${results.center.lon}`
@@ -136,7 +177,7 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
             Find Local Event Partners
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Discover real businesses near your event location and test their quotes against your budget.
+            Discover real businesses near your event location with Gemini budget suitability estimates.
           </p>
         </div>
 
@@ -151,7 +192,7 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
         )}
       </div>
 
-      {/* Budget Status Strip (reflects live Devil's Advocate re-audit) */}
+      {/* Budget Status Strip */}
       <div className="saas-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5">
         <div className="flex flex-wrap items-center gap-6 text-xs">
           <div>
@@ -167,7 +208,7 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
           <div>
             <div className="text-[#64748B]">Remaining</div>
             <div className={cn('text-base font-bold', plan.validation.remainingBudget >= 0 ? 'text-[#218653]' : 'text-[#C34B55]')}>
-              {formatINR(plan.workhorse.remainingBudget)}
+              {formatINR(plan.validation.remainingBudget)}
             </div>
           </div>
         </div>
@@ -195,7 +236,7 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
       {/* Location & Category Search */}
       <form onSubmit={handleSearch} className="saas-card space-y-5 rounded-3xl p-6">
         <div className="grid gap-4 md:grid-cols-12">
-          <div className="md:col-span-6">
+          <div className="relative md:col-span-6">
             <label htmlFor="vendor-location" className="block text-xs font-semibold text-[#475569]">
               Event Location (City or Area)
             </label>
@@ -205,11 +246,37 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
                 id="vendor-location"
                 type="text"
                 value={locationQuery}
-                onChange={(e) => setLocationQuery(e.target.value)}
-                placeholder="e.g., Pune, Mumbai, Bengaluru, Delhi..."
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                onChange={(e) => {
+                  setLocationQuery(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                placeholder="Start typing city (e.g., Pune, Mumbai, Bengaluru)..."
                 className="w-full bg-transparent text-sm font-medium text-[#0F172A] placeholder-[#64748B] focus:outline-none"
               />
             </div>
+
+            {showSuggestions && locationSuggestions.length > 0 && (
+              <ul className="absolute inset-x-0 z-20 mt-1 max-h-48 overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg">
+                {locationSuggestions.map((s, idx) => (
+                  <li key={idx}>
+                    <button
+                      type="button"
+                      onMouseDown={() => {
+                        setLocationQuery(s.shortName);
+                        setShowSuggestions(false);
+                        executeSearch(s.shortName, selectedCategory);
+                      }}
+                      className="w-full rounded-xl px-3 py-2 text-left text-xs text-[#0F172A] hover:bg-[#F0F9FF]"
+                    >
+                      <div className="font-semibold">{s.shortName}</div>
+                      <div className="truncate text-[11px] text-[#64748B]">{s.displayName}</div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="md:col-span-4">
@@ -249,7 +316,12 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
               <button
                 type="button"
                 key={cat}
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  if (locationQuery.trim().length >= 2) {
+                    executeSearch(locationQuery, cat);
+                  }
+                }}
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
                   active
@@ -270,10 +342,9 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
         </div>
       )}
 
-      {/* Results: Map + Cards */}
+      {/* Results: Map + Photo Vendor Cards */}
       {results && (
         <div className="space-y-6">
-          {/* AI Summary + Data Notice + Shortlist Toggle */}
           <div className="rounded-3xl border border-[#C7D2FE] bg-[#EEF2FF]/60 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
@@ -284,7 +355,7 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
                 </div>
               </div>
 
-              <div className="flex gap-1.5 rounded-xl bg-white p-1 text-xs">
+              <div className="flex flex-wrap gap-1.5 rounded-xl bg-white p-1 text-xs">
                 <button
                   onClick={() => setFilterMode('all')}
                   className={cn(
@@ -293,6 +364,15 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
                   )}
                 >
                   All ({results.vendors.length})
+                </button>
+                <button
+                  onClick={() => setFilterMode('within_budget')}
+                  className={cn(
+                    'rounded-lg px-3 py-1 font-semibold',
+                    filterMode === 'within_budget' ? 'bg-[#E8F8EF] text-[#218653]' : 'text-[#475569]'
+                  )}
+                >
+                  Within Budget
                 </button>
                 <button
                   onClick={() => setFilterMode('shortlisted')}
@@ -307,7 +387,6 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
             </div>
           </div>
 
-          {/* Interactive Map View */}
           {mapEmbedUrl && (
             <div className="saas-card overflow-hidden rounded-3xl">
               <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F6FAFF] px-5 py-3 text-xs">
@@ -333,94 +412,118 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
             </div>
           )}
 
-          {/* Vendor Recommendation Cards */}
           {displayedVendors.length === 0 ? (
             <div className="saas-card rounded-3xl py-12 text-center text-sm text-[#475569]">
               No listings match the current filter. Try another category or broaden your city search.
             </div>
           ) : (
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2">
               {displayedVendors.map((vendor) => {
                 const isShortlisted = shortlistedIds.includes(vendor.id);
                 const isAuditing = auditingVendorId === vendor.id;
                 return (
-                  <div key={vendor.id} className="saas-card flex flex-col justify-between rounded-3xl p-6">
+                  <div key={vendor.id} className="saas-card flex flex-col justify-between overflow-hidden rounded-3xl">
                     <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <span className="rounded-full bg-[#E0F2FE] px-2.5 py-0.5 text-[10px] font-bold text-[#0369A1]">
-                            {vendor.source} • {vendor.distanceKm !== null ? `${vendor.distanceKm} km away` : 'Nearby'}
+                      {/* Realistic Photo Header */}
+                      {vendor.photoUrl && (
+                        <div className="relative h-40 w-full overflow-hidden bg-[#F6FAFF]">
+                          <img
+                            src={vendor.photoUrl}
+                            alt={vendor.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/65 via-transparent to-transparent" />
+                          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#0369A1] shadow-xs">
+                            {vendor.hasExactPhoto ? 'Verified Place Photo' : `${vendor.category} Preview`}
                           </span>
-                          <h3 className="mt-2 text-base font-bold text-[#0F172A]">{vendor.name}</h3>
-                          <p className="mt-0.5 text-xs text-[#475569]">{vendor.address}</p>
+                          <button
+                            type="button"
+                            onClick={() => toggleShortlist(vendor.id)}
+                            aria-label={`Shortlist ${vendor.name}`}
+                            className={cn(
+                              'absolute right-3 top-3 rounded-xl p-2 shadow-sm transition',
+                              isShortlisted
+                                ? 'bg-[#0284C7] text-white'
+                                : 'bg-white/95 text-[#475569] hover:text-[#0284C7]'
+                            )}
+                          >
+                            <Bookmark className="h-4 w-4" />
+                          </button>
+                          <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+                            <h3 className="truncate text-base font-bold text-white drop-shadow">
+                              {vendor.name}
+                            </h3>
+                            <span className="shrink-0 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#0F172A]">
+                              {vendor.distanceKm !== null ? `${vendor.distanceKm} km` : 'Nearby'}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="p-5">
+                        <p className="text-xs text-[#475569]">{vendor.address}</p>
+
+                        <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+                          <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-semibold text-[#6366F1]">
+                            {vendor.matchedBudgetCategory}
+                          </span>
+                          <span
+                            className={cn(
+                              'rounded-full px-2.5 py-0.5 font-semibold',
+                              vendor.budgetCompatibility === 'compatible'
+                                ? 'bg-[#E8F8EF] text-[#218653]'
+                                : vendor.budgetCompatibility === 'tight'
+                                  ? 'bg-[#FFF5DF] text-[#AD761D]'
+                                  : 'bg-[#FDECEC] text-[#C34B55]'
+                            )}
+                          >
+                            {vendor.budgetCompatibility === 'compatible'
+                              ? 'Fits Budget'
+                              : vendor.budgetCompatibility === 'tight'
+                                ? 'Tight Budget Fit'
+                                : 'Above Category Budget'}
+                          </span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => toggleShortlist(vendor.id)}
-                          aria-label={`Shortlist ${vendor.name}`}
-                          className={cn(
-                            'rounded-xl border p-2 transition',
-                            isShortlisted
-                              ? 'border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]'
-                              : 'border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#0284C7]'
+                        <div className="mt-3 rounded-2xl bg-[#F6FAFF] p-3 text-xs">
+                          <div className="font-semibold text-[#0F172A]">{vendor.priceInfo}</div>
+                          <p className="mt-1 leading-relaxed text-[#475569]">{vendor.suitabilityReason}</p>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#475569]">
+                          {vendor.phone && (
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="h-3.5 w-3.5 text-[#0284C7]" />
+                              {vendor.phone}
+                            </span>
                           )}
-                        >
-                          <Bookmark className="h-4 w-4" />
-                        </button>
-                      </div>
-
-                      {/* Real Metadata Badges */}
-                      <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-                        <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 font-semibold text-[#6366F1]">
-                          Matches: {vendor.matchedBudgetCategory}
-                        </span>
-                        <span className="rounded-full bg-[#FFF5DF] px-2.5 py-0.5 font-semibold text-[#AD761D]">
-                          {vendor.isVerifiedQuote ? 'Verified Quote' : 'Quote Pending'}
-                        </span>
-                        <span className="rounded-full bg-[#F6FAFF] px-2.5 py-0.5 text-[#475569]">
-                          Rating: {vendor.rating ? `${vendor.rating} (${vendor.reviewCount ?? 0})` : 'Not listed in OSM'}
-                        </span>
-                      </div>
-
-                      <p className="mt-3 rounded-2xl bg-[#F6FAFF] p-3 text-xs leading-relaxed text-[#475569]">
-                        {vendor.suitabilityReason}
-                      </p>
-
-                      {/* Contact & Website if present */}
-                      <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#475569]">
-                        {vendor.phone && (
-                          <span className="inline-flex items-center gap-1">
-                            <Phone className="h-3.5 w-3.5 text-[#0284C7]" />
-                            {vendor.phone}
-                          </span>
-                        )}
-                        {vendor.website && (
+                          {vendor.website && (
+                            <a
+                              href={vendor.website.startsWith('http') ? vendor.website : `https://${vendor.website}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-[#0284C7] hover:underline"
+                            >
+                              <Globe className="h-3.5 w-3.5" />
+                              Website
+                            </a>
+                          )}
                           <a
-                            href={vendor.website.startsWith('http') ? vendor.website : `https://${vendor.website}`}
+                            href={vendor.sourceUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[#0284C7] hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[#0369A1] hover:underline"
                           >
-                            <Globe className="h-3.5 w-3.5" />
-                            Website
+                            <MapPin className="h-3.5 w-3.5" />
+                            View on Map
                           </a>
-                        )}
-                        <a
-                          href={vendor.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[#0369A1] hover:underline"
-                        >
-                          <MapPin className="h-3.5 w-3.5" />
-                          View on Map
-                        </a>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Budget Integration & Devil's Advocate Re-Audit */}
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-4">
-                      <div className="flex flex-1 items-center gap-1 rounded-xl border border-[#E2E8F0] bg-[#F6FAFF] px-3 py-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] bg-[#F6FAFF]/50 px-5 py-3.5">
+                      <div className="flex flex-1 items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs">
                         <IndianRupee className="h-3.5 w-3.5 text-[#0284C7]" />
                         <input
                           type="number"

@@ -3,7 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { callGeminiJSON } from './agents/geminiClient.mjs';
 import { executeBackendOrchestration } from './orchestrator.mjs';
-import { discoverLocalVendors } from './vendors/vendorDiscovery.mjs';
+import { discoverLocalVendors, suggestLocations } from './vendors/vendorDiscovery.mjs';
 
 dotenv.config();
 
@@ -96,6 +96,20 @@ app.post('/api/plan/stream', async (req, res) => {
       message: err instanceof Error ? err.message : 'Backend orchestration failed.',
     });
     res.end();
+  }
+});
+
+// Location autocomplete suggestions via OpenStreetMap Nominatim
+app.get('/api/locations/suggest', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (q.length < 2) {
+    return res.json({ suggestions: [] });
+  }
+  try {
+    const suggestions = await suggestLocations(q);
+    return res.json({ suggestions });
+  } catch {
+    return res.json({ suggestions: [] });
   }
 });
 

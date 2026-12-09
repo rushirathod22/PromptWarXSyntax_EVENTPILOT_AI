@@ -41,6 +41,28 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
   const [budgetStr, setBudgetStr] = useState<string>(String(prefill?.budget ?? 100000));
   const [guestsStr, setGuestsStr] = useState<string>(String(prefill?.guestCount ?? 300));
   const [locationStr, setLocationStr] = useState<string>('');
+  const [locationSuggestions, setLocationSuggestions] = useState<
+    { displayName: string; shortName: string }[]
+  >([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  useEffect(() => {
+    const q = locationStr.trim();
+    if (q.length < 2) {
+      setLocationSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/locations/suggest?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        setLocationSuggestions(Array.isArray(data?.suggestions) ? data.suggestions : []);
+      } catch {
+        setLocationSuggestions([]);
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [locationStr]);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [preferDemoMode, setPreferDemoMode] = useState<boolean>(false);
 
@@ -252,7 +274,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
         </div>
 
         {/* Optional Location for EventPilot Local */}
-        <div className="saas-card rounded-3xl p-5 sm:p-6">
+        <div className="saas-card relative rounded-3xl p-5 sm:p-6">
           <label htmlFor="wizard-location" className="block text-sm font-bold text-[#0F172A]">
             Event Location <span className="font-normal text-[#64748B]">(Optional — for EventPilot Local vendor discovery)</span>
           </label>
@@ -260,10 +282,34 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
             id="wizard-location"
             type="text"
             value={locationStr}
-            onChange={(e) => setLocationStr(e.target.value)}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+            onChange={(e) => {
+              setLocationStr(e.target.value);
+              setShowSuggestions(true);
+            }}
             placeholder="e.g., Pune, Mumbai, Bengaluru, Connaught Place Delhi..."
             className="mt-2.5 w-full rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] px-4 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none"
           />
+          {showSuggestions && locationSuggestions.length > 0 && (
+            <ul className="absolute inset-x-6 z-20 mt-1 max-h-48 overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg">
+              {locationSuggestions.map((s, idx) => (
+                <li key={idx}>
+                  <button
+                    type="button"
+                    onMouseDown={() => {
+                      setLocationStr(s.shortName);
+                      setShowSuggestions(false);
+                    }}
+                    className="w-full rounded-xl px-3 py-2 text-left text-xs text-[#0F172A] hover:bg-[#F0F9FF]"
+                  >
+                    <div className="font-semibold">{s.shortName}</div>
+                    <div className="truncate text-[11px] text-[#64748B]">{s.displayName}</div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {/* AI Execution Engine Card */}
