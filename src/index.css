@@ -9,44 +9,44 @@
   html {
     scroll-behavior: smooth;
     background-color: #FFFFFF;
-    color: #342B3A;
+    color: #0F172A;
     font-family: var(--font-sans);
   }
 
   body {
     min-height: 100vh;
     background-color: #FFFFFF;
-    color: #342B3A;
+    color: #0F172A;
     overflow-x: hidden;
   }
 }
 
 .saas-card {
   background: #FFFFFF;
-  border: 1px solid #F0E3EA;
-  box-shadow: 0 4px 20px rgba(52, 43, 58, 0.04);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
 }
 
-.saas-card-blush {
-  background: #FFF8FA;
-  border: 1px solid #F0E3EA;
-  box-shadow: 0 4px 20px rgba(216, 91, 145, 0.05);
+.saas-card-sky {
+  background: #F6FAFF;
+  border: 1px solid #DCE8F5;
+  box-shadow: 0 4px 20px rgba(14, 165, 233, 0.06);
 }
 
 .cta-gradient {
-  background: linear-gradient(135deg, #E66A9D 0%, #B77BE8 100%);
+  background: linear-gradient(135deg, #0EA5E9 0%, #6366F1 100%);
 }
 
 .cta-gradient:hover {
-  filter: brightness(1.04);
+  filter: brightness(1.05);
 }
 
 .agent-gradient {
-  background: linear-gradient(135deg, #F7D8E6 0%, #E8DCFA 100%);
+  background: linear-gradient(135deg, #E0F2FE 0%, #EEF2FF 100%);
 }
 
 .bg-soft-gradient {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF6F9 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%);
 }
 
 /* Clean light scrollbar */
@@ -55,27 +55,27 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFF8FA;
+  background: #F6FAFF;
 }
 ::-webkit-scrollbar-thumb {
-  background: #E4CBD6;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #D85B91;
+  background: #0284C7;
 }
 
 @media print {
   body {
     background: #FFFFFF !important;
-    color: #1E1B24 !important;
+    color: #0F172A !important;
   }
   .no-print {
     display: none !important;
   }
   .print-panel {
     background: #FFFFFF !important;
-    border: 1px solid #E5D7DF !important;
+    border: 1px solid #CBD5E1 !important;
     box-shadow: none !important;
   }
 }

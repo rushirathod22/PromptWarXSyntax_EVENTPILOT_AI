@@ -18,8 +18,8 @@ interface AuditPageProps {
 const SEVERITY_STYLE: Record<AuditSeverity, string> = {
   critical: 'bg-[#FDECEC] text-[#C34B55]',
   high: 'bg-[#FFF5DF] text-[#AD761D]',
-  medium: 'bg-[#EEE7FA] text-[#9274C9]',
-  low: 'bg-[#FFF0F5] text-[#B94D7A]',
+  medium: 'bg-[#EEF2FF] text-[#6366F1]',
+  low: 'bg-[#EFF6FF] text-[#0369A1]',
 };
 
 export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
@@ -38,10 +38,10 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
             Your Plan Quality Report
           </h1>
-          <p className="mt-1 text-sm text-[#756B78]">
+          <p className="mt-1 text-sm text-[#475569]">
             See how your event plan was reviewed and improved by Devil&apos;s Advocate.
           </p>
         </div>
@@ -65,7 +65,7 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
 
       {/* Deterministic Validation Gates */}
       <div className="saas-card rounded-3xl p-6">
-        <h2 className="mb-4 text-base font-bold text-[#342B3A]">Automated Quality Checks</h2>
+        <h2 className="mb-4 text-base font-bold text-[#0F172A]">Automated Quality Checks</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {gates.map((g) => (
             <div
@@ -95,13 +95,13 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
 
       {/* Correction History */}
       <div className="saas-card rounded-3xl p-6 sm:p-8">
-        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-[#342B3A]">
+        <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-[#0F172A]">
           <ShieldCheck className="h-5 w-5 text-[#AD761D]" />
           How Your Plan Was Improved ({correctionHistory.length} revision{correctionHistory.length === 1 ? '' : 's'})
         </h2>
 
         {correctionHistory.length === 0 ? (
-          <p className="rounded-2xl bg-[#FFF8FA] p-4 text-sm text-[#756B78]">
+          <p className="rounded-2xl bg-[#F6FAFF] p-4 text-sm text-[#475569]">
             No revisions were needed — the initial plan passed all quality and budget checks.
           </p>
         ) : (
@@ -120,10 +120,10 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
                   </span>
                 </div>
 
-                <p className="mt-2.5 text-sm text-[#342B3A]">
+                <p className="mt-2.5 text-sm text-[#0F172A]">
                   <strong>What happened:</strong> {rec.reason}
                 </p>
-                <p className="mt-1 text-xs text-[#756B78]">
+                <p className="mt-1 text-xs text-[#475569]">
                   <strong>Requested fix:</strong> {rec.correctionDirective}
                 </p>
 
@@ -131,7 +131,7 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
                   <span className="text-[#C34B55]">
                     Original: {rec.beforeBudgetTotal !== undefined ? formatINR(rec.beforeBudgetTotal) : rec.beforeSummary}
                   </span>
-                  <ArrowRight className="h-4 w-4 text-[#9B929E]" />
+                  <ArrowRight className="h-4 w-4 text-[#64748B]" />
                   <span className="text-[#218653]">
                     Revised: {rec.afterBudgetTotal !== undefined ? formatINR(rec.afterBudgetTotal) : rec.afterSummary}
                   </span>
@@ -145,7 +145,7 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
       {/* Flagged Issues & Verified Items */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="saas-card rounded-3xl p-6">
-          <h2 className="mb-4 text-base font-bold text-[#342B3A]">
+          <h2 className="mb-4 text-base font-bold text-[#0F172A]">
             Remaining Concerns & Reviewed Issues ({devilsAdvocate.issues.length})
           </h2>
           {devilsAdvocate.issues.length === 0 ? (
@@ -157,7 +157,7 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
               {devilsAdvocate.issues.map((issue) => {
                 const open = expandedIssue === issue.id;
                 return (
-                  <div key={issue.id} className="rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-4 text-xs">
+                  <div key={issue.id} className="rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] p-4 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className={cn('rounded-full px-2.5 py-0.5 font-semibold capitalize', SEVERITY_STYLE[issue.severity])}>
                         {issue.severity}
@@ -165,15 +165,15 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
                       <button
                         type="button"
                         onClick={() => setExpandedIssue(open ? null : issue.id)}
-                        className="inline-flex items-center gap-1 font-medium text-[#756B78] hover:text-[#342B3A]"
+                        className="inline-flex items-center gap-1 font-medium text-[#475569] hover:text-[#0F172A]"
                       >
                         Details
                         {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                       </button>
                     </div>
-                    <p className="mt-2 font-medium text-[#342B3A]">{issue.description}</p>
+                    <p className="mt-2 font-medium text-[#0F172A]">{issue.description}</p>
                     {open && (
-                      <div className="mt-2 rounded-xl bg-white p-3 text-[#756B78]">
+                      <div className="mt-2 rounded-xl bg-white p-3 text-[#475569]">
                         <div><strong>Responsible Specialist:</strong> {issue.responsibleAgent}</div>
                         <div className="mt-1"><strong>Expected Fix:</strong> {issue.expectedCorrection}</div>
                       </div>
@@ -186,8 +186,8 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
         </div>
 
         <div className="saas-card rounded-3xl p-6">
-          <h2 className="mb-4 text-base font-bold text-[#342B3A]">Verified Strengths & Summary</h2>
-          <ul className="space-y-2.5 text-xs text-[#342B3A]">
+          <h2 className="mb-4 text-base font-bold text-[#0F172A]">Verified Strengths & Summary</h2>
+          <ul className="space-y-2.5 text-xs text-[#0F172A]">
             {devilsAdvocate.acceptedItems.map((item, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#218653]" />
@@ -195,8 +195,8 @@ export const AuditPage: React.FC<AuditPageProps> = ({ plan }) => {
               </li>
             ))}
           </ul>
-          <div className="mt-5 rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-4 text-xs leading-relaxed text-[#756B78]">
-            <strong className="text-[#342B3A]">Auditor Summary:</strong> {devilsAdvocate.finalRecommendation}
+          <div className="mt-5 rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] p-4 text-xs leading-relaxed text-[#475569]">
+            <strong className="text-[#0F172A]">Auditor Summary:</strong> {devilsAdvocate.finalRecommendation}
           </div>
         </div>
       </div>

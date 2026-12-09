@@ -32,8 +32,8 @@ const SCENARIOS: {
     subtitle: 'Test how Workhorse trims non-essentials while protecting safety and core operations.',
     impact: 'Re-allocates categories to fit 80% budget ceiling',
     icon: TrendingDown,
-    surface: 'bg-[#FFF0F5] border-[#F6D3E1]',
-    iconBg: 'bg-white text-[#D85B91]',
+    surface: 'bg-[#EFF6FF] border-[#BAE6FD]',
+    iconBg: 'bg-white text-[#0284C7]',
   },
   {
     id: 'rain_disruption',
@@ -41,8 +41,8 @@ const SCENARIOS: {
     subtitle: 'Test how Mastermind moves outdoor sessions indoors and updates logistics.',
     impact: 'Relocates outdoor tracks & adds weather backups',
     icon: CloudRain,
-    surface: 'bg-[#EEE7FA]/65 border-[#D9CCF2]',
-    iconBg: 'bg-white text-[#9274C9]',
+    surface: 'bg-[#EEF2FF]/65 border-[#C7D2FE]',
+    iconBg: 'bg-white text-[#6366F1]',
   },
   {
     id: 'guest_increase_20',
@@ -77,10 +77,10 @@ export const CrisisLabPage: React.FC<CrisisLabPageProps> = ({ originalPlan }) =>
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
             What if something changes?
           </h1>
-          <p className="mt-1 text-sm text-[#756B78]">
+          <p className="mt-1 text-sm text-[#475569]">
             Test how your event plan adapts to unexpected situations. Your original plan stays untouched.
           </p>
         </div>
@@ -88,9 +88,9 @@ export const CrisisLabPage: React.FC<CrisisLabPageProps> = ({ originalPlan }) =>
         {comparison && (
           <button
             onClick={() => setComparison(null)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E3EA] bg-white px-4 py-2 text-xs font-semibold text-[#342B3A] hover:border-[#D85B91]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:border-[#0284C7]"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#D85B91]" />
+            <RotateCcw className="h-3.5 w-3.5 text-[#0284C7]" />
             Return to Original Plan
           </button>
         )}
@@ -113,9 +113,9 @@ export const CrisisLabPage: React.FC<CrisisLabPageProps> = ({ originalPlan }) =>
                 <div className={cn('flex h-12 w-12 items-center justify-center rounded-2xl shadow-xs', sc.iconBg)}>
                   <Icon className="h-6 w-6" />
                 </div>
-                <h2 className="mt-4 text-lg font-bold text-[#342B3A]">{sc.title}</h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#756B78]">{sc.subtitle}</p>
-                <div className="mt-3 rounded-xl bg-white/80 px-3 py-2 text-[11px] font-medium text-[#342B3A]">
+                <h2 className="mt-4 text-lg font-bold text-[#0F172A]">{sc.title}</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">{sc.subtitle}</p>
+                <div className="mt-3 rounded-xl bg-white/80 px-3 py-2 text-[11px] font-medium text-[#0F172A]">
                   Expected impact: {sc.impact}
                 </div>
               </div>
@@ -148,7 +148,7 @@ export const CrisisLabPage: React.FC<CrisisLabPageProps> = ({ originalPlan }) =>
                 <AlertTriangle className="h-3.5 w-3.5" />
                 Hypothetical Scenario
               </span>
-              <h2 className="text-lg font-bold text-[#342B3A]">{comparison.scenarioTitle}</h2>
+              <h2 className="text-lg font-bold text-[#0F172A]">{comparison.scenarioTitle}</h2>
             </div>
 
             <span
@@ -164,24 +164,24 @@ export const CrisisLabPage: React.FC<CrisisLabPageProps> = ({ originalPlan }) =>
             </span>
           </div>
 
-          <p className="text-sm text-[#756B78]">{comparison.scenarioDescription}</p>
+          <p className="text-sm text-[#475569]">{comparison.scenarioDescription}</p>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-5">
-              <div className="text-xs font-bold text-[#9B929E]">Original Plan (Preserved)</div>
-              <div className="mt-2 space-y-1 text-sm text-[#342B3A]">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] p-5">
+              <div className="text-xs font-bold text-[#64748B]">Original Plan (Preserved)</div>
+              <div className="mt-2 space-y-1 text-sm text-[#0F172A]">
                 <div>Budget Ceiling: <strong>{formatINR(comparison.originalBudget)}</strong></div>
                 <div>Allocated: <strong>{formatINR(comparison.originalPlan.workhorse.totalAllocated)}</strong></div>
                 <div>Guests: <strong>{comparison.originalGuests}</strong></div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#F6D3E1] bg-[#FFF0F5] p-5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#B94D7A]">
+            <div className="rounded-2xl border border-[#BAE6FD] bg-[#EFF6FF] p-5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0369A1]">
                 <ArrowRight className="h-3.5 w-3.5" />
                 Adapted Scenario Plan
               </div>
-              <div className="mt-2 space-y-1 text-sm text-[#342B3A]">
+              <div className="mt-2 space-y-1 text-sm text-[#0F172A]">
                 <div>Simulated Ceiling: <strong>{formatINR(comparison.simulatedBudget)}</strong></div>
                 <div>Revised Allocation: <strong>{formatINR(comparison.simulatedPlan.workhorse.totalAllocated)}</strong></div>
                 <div>Guests: <strong>{comparison.simulatedGuests}</strong></div>
@@ -191,10 +191,10 @@ export const CrisisLabPage: React.FC<CrisisLabPageProps> = ({ originalPlan }) =>
 
           {comparison.removedOrReducedExpenses.length > 0 && (
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#756B78]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#475569]">
                 Workhorse Budget Adjustments
               </h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#342B3A]">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#0F172A]">
                 {comparison.removedOrReducedExpenses.map((e, i) => (
                   <li key={i}>{e}</li>
                 ))}
@@ -204,10 +204,10 @@ export const CrisisLabPage: React.FC<CrisisLabPageProps> = ({ originalPlan }) =>
 
           {comparison.scheduleChanges.length > 0 && (
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#756B78]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#475569]">
                 Mastermind Schedule Adjustments
               </h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#9274C9]">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#6366F1]">
                 {comparison.scheduleChanges.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}

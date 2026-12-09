@@ -62,21 +62,21 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
     <div className="space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
             Your Event Checklist
           </h1>
-          <p className="mt-1 text-sm text-[#756B78]">
+          <p className="mt-1 text-sm text-[#475569]">
             Stay organized and never miss an important task.
           </p>
         </div>
 
-        <div className="rounded-full border border-[#F0E3EA] bg-white px-4 py-1.5 text-xs font-bold text-[#218653] shadow-xs">
+        <div className="rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-xs font-bold text-[#218653] shadow-xs">
           {completedCount} of {items.length} completed ({progressPct}%)
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#FCE4ED]">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E0F2FE]">
         <motion.div
           animate={{ width: `${progressPct}%` }}
           transition={{ duration: 0.35 }}
@@ -92,8 +92,8 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
             className={cn(
               'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
               activePhase === 'all'
-                ? 'border-[#D85B91] bg-[#FCE4ED] text-[#B94D7A]'
-                : 'border-[#F0E3EA] bg-white text-[#756B78] hover:text-[#342B3A]'
+                ? 'border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]'
+                : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
             )}
           >
             All ({items.length})
@@ -107,8 +107,8 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
                 className={cn(
                   'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
                   activePhase === p.id
-                    ? 'border-[#D85B91] bg-[#FCE4ED] text-[#B94D7A]'
-                    : 'border-[#F0E3EA] bg-white text-[#756B78] hover:text-[#342B3A]'
+                    ? 'border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]'
+                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
                 )}
               >
                 {p.label} ({count})
@@ -122,7 +122,7 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="rounded-xl border border-[#F0E3EA] bg-white px-3 py-1.5 font-medium text-[#342B3A] focus:outline-none"
+            className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 font-medium text-[#0F172A] focus:outline-none"
           >
             <option value="all">All Statuses</option>
             <option value="pending">Pending</option>
@@ -133,7 +133,7 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
             aria-label="Filter by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as typeof priorityFilter)}
-            className="rounded-xl border border-[#F0E3EA] bg-white px-3 py-1.5 font-medium text-[#342B3A] focus:outline-none"
+            className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 font-medium text-[#0F172A] focus:outline-none"
           >
             <option value="all">All Priorities</option>
             <option value="critical">Critical</option>
@@ -163,14 +163,14 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
                 {item.completed ? (
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#218653]" />
                 ) : (
-                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-[#D85B91]" />
+                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-[#0284C7]" />
                 )}
                 <div>
-                  <div className={cn('text-sm font-bold', item.completed ? 'line-through text-[#756B78]' : 'text-[#342B3A]')}>
+                  <div className={cn('text-sm font-bold', item.completed ? 'line-through text-[#475569]' : 'text-[#0F172A]')}>
                     {item.title}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#756B78]">{item.description}</p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#9B929E]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#475569]">{item.description}</p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
                     <span>Assigned: {item.responsibleRole}</span>
                     <span>•</span>
                     <span>Due: {formatDisplayDate(item.deadline)}</span>
@@ -186,7 +186,7 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
               <button
                 type="button"
                 onClick={() => setBriefItem(item)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2 text-xs font-semibold text-[#B94D7A] transition hover:border-[#D85B91] hover:bg-[#FCE4ED]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F6FAFF] px-3.5 py-2 text-xs font-semibold text-[#0369A1] transition hover:border-[#0284C7] hover:bg-[#E0F2FE]"
               >
                 <MessageSquare className="h-3.5 w-3.5" />
                 Draft Message
@@ -199,24 +199,24 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
       {/* Vendor & Team Brief Generator Modal */}
       {briefItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#342B3A]/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="brief-modal-title"
         >
-          <div className="w-full max-w-xl rounded-3xl border border-[#F0E3EA] bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#F0E3EA] pb-4">
+          <div className="w-full max-w-xl rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FCE4ED] text-[#D85B91]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
                   <CheckSquare className="h-5 w-5" />
                 </div>
-                <h3 id="brief-modal-title" className="text-base font-bold text-[#342B3A]">
+                <h3 id="brief-modal-title" className="text-base font-bold text-[#0F172A]">
                   Vendor & Team Message Draft
                 </h3>
               </div>
               <button
                 onClick={() => setBriefItem(null)}
-                className="rounded-xl p-1.5 text-[#756B78] hover:bg-[#FFF0F5]"
+                className="rounded-xl p-1.5 text-[#475569] hover:bg-[#EFF6FF]"
                 aria-label="Close message draft"
               >
                 <X className="h-5 w-5" />
@@ -230,7 +230,7 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
                   'rounded-xl px-3.5 py-1.5 text-xs font-semibold',
                   briefFormat === 'whatsapp'
                     ? 'bg-[#E8F8EF] text-[#218653]'
-                    : 'bg-[#FFF8FA] text-[#756B78]'
+                    : 'bg-[#F6FAFF] text-[#475569]'
                 )}
               >
                 WhatsApp Ready
@@ -240,20 +240,20 @@ export const ChecklistPage: React.FC<ChecklistPageProps> = ({ plan, onToggleChec
                 className={cn(
                   'rounded-xl px-3.5 py-1.5 text-xs font-semibold',
                   briefFormat === 'email'
-                    ? 'bg-[#EEE7FA] text-[#9274C9]'
-                    : 'bg-[#FFF8FA] text-[#756B78]'
+                    ? 'bg-[#EEF2FF] text-[#6366F1]'
+                    : 'bg-[#F6FAFF] text-[#475569]'
                 )}
               >
                 Email Ready
               </button>
             </div>
 
-            <pre className="mt-4 whitespace-pre-wrap rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-4 font-sans text-xs leading-relaxed text-[#342B3A]">
+            <pre className="mt-4 whitespace-pre-wrap rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] p-4 font-sans text-xs leading-relaxed text-[#0F172A]">
               {generateBriefText(briefItem, briefFormat)}
             </pre>
 
             <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs text-[#9B929E]">
+              <span className="text-xs text-[#64748B]">
                 Draft only — messages are never sent automatically.
               </span>
               <button

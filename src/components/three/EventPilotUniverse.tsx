@@ -136,7 +136,7 @@ function ConnectionArc({
   return (
     <mesh geometry={tubeGeo}>
       <meshStandardMaterial
-        color={active ? color : '#E8D8E1'}
+        color={active ? color : '#CBD5E1'}
         emissive={active ? color : '#000000'}
         emissiveIntensity={active ? 0.55 : 0}
         transparent
@@ -153,7 +153,7 @@ function SmoothChair({ position }: { position: [number, number, number] }) {
         <meshPhysicalMaterial color="#FFFFFF" roughness={0.2} clearcoat={0.8} />
       </RoundedBox>
       <RoundedBox args={[0.14, 0.13, 0.028]} radius={0.012} smoothness={4} castShadow position={[0, 0.13, 0.055]}>
-        <meshPhysicalMaterial color="#FCE4ED" roughness={0.25} clearcoat={0.7} />
+        <meshPhysicalMaterial color="#E0F2FE" roughness={0.25} clearcoat={0.7} />
       </RoundedBox>
     </group>
   );
@@ -180,11 +180,11 @@ function DrapedBanquetTable({ position }: { position: [number, number, number] }
       {/* Floral Vase & Blooms */}
       <mesh position={[0, 0.25, 0]}>
         <sphereGeometry args={[0.075, 16, 16]} />
-        <meshStandardMaterial color="#E66A9D" emissive="#D85B91" emissiveIntensity={0.22} roughness={0.4} />
+        <meshStandardMaterial color="#0EA5E9" emissive="#0284C7" emissiveIntensity={0.22} roughness={0.4} />
       </mesh>
       <mesh position={[0.04, 0.27, 0.03]}>
         <sphereGeometry args={[0.045, 12, 12]} />
-        <meshStandardMaterial color="#EEE7FA" roughness={0.4} />
+        <meshStandardMaterial color="#EEF2FF" roughness={0.4} />
       </mesh>
       {[0, 1.57, 3.14, 4.71].map((angle, i) => (
         <RoundedBox
@@ -195,7 +195,7 @@ function DrapedBanquetTable({ position }: { position: [number, number, number] }
           castShadow
           position={[Math.cos(angle) * 0.34, 0.07, Math.sin(angle) * 0.34]}
         >
-          <meshPhysicalMaterial color="#EEE7FA" roughness={0.25} clearcoat={0.6} />
+          <meshPhysicalMaterial color="#EEF2FF" roughness={0.25} clearcoat={0.6} />
         </RoundedBox>
       ))}
     </group>
@@ -204,7 +204,7 @@ function DrapedBanquetTable({ position }: { position: [number, number, number] }
 
 function BlossomTree({
   position,
-  leafColor = '#F7B2CE',
+  leafColor = '#7DD3FC',
 }: {
   position: [number, number, number];
   leafColor?: string;
@@ -286,12 +286,12 @@ function DetailedEventVenue({
       </mesh>
       <mesh position={[0, -0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[2.42, 2.55, 72]} />
-        <meshStandardMaterial color="#F7D8E6" emissive="#E66A9D" emissiveIntensity={0.35} />
+        <meshStandardMaterial color="#BAE6FD" emissive="#0EA5E9" emissiveIntensity={0.35} />
       </mesh>
 
       <mesh receiveShadow position={[0, -0.05, 0]}>
         <cylinderGeometry args={[2.3, 2.38, 0.14, 72]} />
-        <meshPhysicalMaterial color="#FFF8FA" roughness={0.2} clearcoat={0.9} />
+        <meshPhysicalMaterial color="#F6FAFF" roughness={0.2} clearcoat={0.9} />
       </mesh>
       <mesh receiveShadow position={[0, 0.06, 0]}>
         <cylinderGeometry args={[2.08, 2.14, 0.1, 72]} />
@@ -300,30 +300,30 @@ function DetailedEventVenue({
 
       {/* Rounded Grand Stage */}
       <RoundedBox args={[1.95, 0.16, 0.88]} radius={0.05} smoothness={4} castShadow receiveShadow position={[0, 0.18, -0.92]}>
-        <meshPhysicalMaterial color="#FFF0F5" roughness={0.22} clearcoat={0.8} />
+        <meshPhysicalMaterial color="#EFF6FF" roughness={0.22} clearcoat={0.8} />
       </RoundedBox>
       <RoundedBox args={[1.68, 0.06, 0.24]} radius={0.025} smoothness={4} castShadow receiveShadow position={[0, 0.11, -0.45]}>
-        <meshPhysicalMaterial color="#FCE4ED" roughness={0.22} clearcoat={0.8} />
+        <meshPhysicalMaterial color="#E0F2FE" roughness={0.22} clearcoat={0.8} />
       </RoundedBox>
 
       {/* Stage Backdrop Arch */}
       <mesh castShadow position={[0, 0.72, -1.25]}>
         <torusGeometry args={[0.74, 0.075, 20, 48, Math.PI]} />
-        <meshPhysicalMaterial color="#D85B91" emissive="#E66A9D" emissiveIntensity={0.28} roughness={0.18} clearcoat={0.9} />
+        <meshPhysicalMaterial color="#0284C7" emissive="#0EA5E9" emissiveIntensity={0.28} roughness={0.18} clearcoat={0.9} />
       </mesh>
       <mesh castShadow position={[0, 0.68, -1.18]}>
         <torusGeometry args={[0.56, 0.05, 16, 40, Math.PI]} />
-        <meshPhysicalMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.28} roughness={0.18} clearcoat={0.9} />
+        <meshPhysicalMaterial color="#6366F1" emissive="#6366F1" emissiveIntensity={0.28} roughness={0.18} clearcoat={0.9} />
       </mesh>
 
       {/* Overhead Lighting Truss */}
       <RoundedBox args={[2.1, 0.05, 0.05]} radius={0.015} position={[0, 1.32, -1.05]}>
-        <meshStandardMaterial color="#756B78" metalness={0.7} roughness={0.25} />
+        <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.25} />
       </RoundedBox>
       {[-0.95, 0.95].map((x, idx) => (
         <mesh key={idx} position={[x, 0.72, -1.05]}>
           <cylinderGeometry args={[0.03, 0.03, 1.2, 12]} />
-          <meshStandardMaterial color="#756B78" metalness={0.7} roughness={0.25} />
+          <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.25} />
         </mesh>
       ))}
       {[-0.6, -0.2, 0.2, 0.6].map((x, idx) => (
@@ -335,19 +335,19 @@ function DetailedEventVenue({
 
       {/* Real 5-Pointed Glowing Star */}
       <mesh ref={starRef} geometry={starGeo} position={[0, 0.66, -1.14]}>
-        <meshStandardMaterial color="#FFFFFF" emissive="#E66A9D" emissiveIntensity={1.1} roughness={0.15} />
+        <meshStandardMaterial color="#FFFFFF" emissive="#0EA5E9" emissiveIntensity={1.1} roughness={0.15} />
       </mesh>
 
       {/* Speaker Stacks */}
       {[-0.82, 0.82].map((x, idx) => (
         <RoundedBox key={idx} args={[0.18, 0.34, 0.18]} radius={0.03} smoothness={4} castShadow position={[x, 0.38, -0.78]}>
-          <meshPhysicalMaterial color="#342B3A" roughness={0.25} clearcoat={0.6} />
+          <meshPhysicalMaterial color="#0F172A" roughness={0.25} clearcoat={0.6} />
         </RoundedBox>
       ))}
 
       {/* Pink Carpet Aisle */}
       <RoundedBox args={[0.38, 0.018, 1.65]} radius={0.008} receiveShadow position={[0, 0.115, 0.45]}>
-        <meshStandardMaterial color="#E66A9D" roughness={0.45} />
+        <meshStandardMaterial color="#0EA5E9" roughness={0.45} />
       </RoundedBox>
 
       {/* Smooth Chairs */}
@@ -363,13 +363,13 @@ function DetailedEventVenue({
       {[-1.55, 1.55].map((x, idx) => (
         <mesh key={idx} position={[x, 0.36, -0.15]} rotation={[0, Math.PI / 2, 0]}>
           <torusGeometry args={[0.32, 0.035, 14, 28, Math.PI]} />
-          <meshPhysicalMaterial color="#D85B91" emissive="#FCE4ED" emissiveIntensity={0.3} clearcoat={0.8} />
+          <meshPhysicalMaterial color="#0284C7" emissive="#E0F2FE" emissiveIntensity={0.3} clearcoat={0.8} />
         </mesh>
       ))}
 
       {/* Blossom Trees */}
-      <BlossomTree position={[-1.38, 0.1, -0.65]} leafColor="#F7B2CE" />
-      <BlossomTree position={[1.38, 0.1, -0.65]} leafColor="#D9CCF2" />
+      <BlossomTree position={[-1.38, 0.1, -0.65]} leafColor="#7DD3FC" />
+      <BlossomTree position={[1.38, 0.1, -0.65]} leafColor="#C7D2FE" />
       <BlossomTree position={[-1.68, 0.1, 0.05]} leafColor="#BCE3C5" />
       <BlossomTree position={[1.68, 0.1, 0.05]} leafColor="#BCE3C5" />
 
@@ -391,11 +391,11 @@ function DetailedEventVenue({
 
       {/* Front EventPilot AI Plaque */}
       <Html position={[0, -0.02, 2.48]} center distanceFactor={8}>
-        <div className="pointer-events-none whitespace-nowrap rounded-2xl border border-[#F0E3EA] bg-white/95 px-4 py-1.5 text-center shadow-md">
-          <div className="text-xs font-extrabold tracking-tight text-[#342B3A]">
-            EventPilot <span className="text-[#D85B91]">AI</span>
+        <div className="pointer-events-none whitespace-nowrap rounded-2xl border border-[#E2E8F0] bg-white/95 px-4 py-1.5 text-center shadow-md">
+          <div className="text-xs font-extrabold tracking-tight text-[#0F172A]">
+            EventPilot <span className="text-[#0284C7]">AI</span>
           </div>
-          <div className="text-[9px] font-medium text-[#756B78]">
+          <div className="text-[9px] font-medium text-[#475569]">
             Three Agents. One Verified Event Plan.
           </div>
         </div>
@@ -510,7 +510,7 @@ function SculptedAgentCompanion({
 
           {/* Rounded Glossy Dark Visor */}
           <RoundedBox args={[0.38, 0.22, 0.15]} radius={0.075} smoothness={5} position={[0, 0.24, 0.21]}>
-            <meshPhysicalMaterial color="#211A2B" roughness={0.1} metalness={0.25} clearcoat={1} />
+            <meshPhysicalMaterial color="#0F172A" roughness={0.1} metalness={0.25} clearcoat={1} />
           </RoundedBox>
 
           {/* Happy Glowing Eyes */}
@@ -534,7 +534,7 @@ function SculptedAgentCompanion({
             <>
               <mesh position={[0, 0.58, 0]}>
                 <coneGeometry args={[0.11, 0.15, 5]} />
-                <meshPhysicalMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.45} clearcoat={0.9} />
+                <meshPhysicalMaterial color="#6366F1" emissive="#6366F1" emissiveIntensity={0.45} clearcoat={0.9} />
               </mesh>
               <RoundedBox args={[0.3, 0.22, 0.028]} radius={0.02} position={[0.42, 0.04, 0.2]} rotation={[0, -0.32, 0]}>
                 <meshPhysicalMaterial color={tintColor} emissive={accentColor} emissiveIntensity={0.35} transparent opacity={0.88} clearcoat={1} />
@@ -566,7 +566,7 @@ function SculptedAgentCompanion({
                 </mesh>
                 <mesh position={[0, -0.16, 0]}>
                   <capsuleGeometry args={[0.018, 0.13, 6, 12]} />
-                  <meshStandardMaterial color="#756B78" roughness={0.3} />
+                  <meshStandardMaterial color="#475569" roughness={0.3} />
                 </mesh>
               </group>
             </>
@@ -585,12 +585,12 @@ function SculptedAgentCompanion({
 
         {/* Floating Speech & Role Pill */}
         <Html position={[0, 0.92, 0]} center distanceFactor={8}>
-          <div className="pointer-events-none w-44 rounded-2xl border border-[#F0E3EA] bg-white/95 p-2 text-center shadow-md">
-            <div className="text-[11px] font-bold text-[#342B3A]">{name}</div>
+          <div className="pointer-events-none w-44 rounded-2xl border border-[#E2E8F0] bg-white/95 p-2 text-center shadow-md">
+            <div className="text-[11px] font-bold text-[#0F172A]">{name}</div>
             <div className="text-[9px] font-semibold" style={{ color: accentColor }}>
               {role}
             </div>
-            <div className="mt-1 truncate text-[9px] text-[#756B78]">{statusText}</div>
+            <div className="mt-1 truncate text-[9px] text-[#475569]">{statusText}</div>
           </div>
         </Html>
       </group>
@@ -620,10 +620,10 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
 
   return (
     <>
-      <color attach="background" args={['#FFF8FA']} />
+      <color attach="background" args={['#F6FAFF']} />
       <Environment preset="studio" environmentIntensity={0.65} />
       <ambientLight intensity={0.7} />
-      <hemisphereLight args={['#FFFFFF', '#FCE4ED', 0.75]} />
+      <hemisphereLight args={['#FFFFFF', '#E0F2FE', 0.75]} />
       <directionalLight
         castShadow
         position={[5, 8, 5]}
@@ -638,8 +638,8 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
       <mesh position={[0, 0.88, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[2.95, 0.018, 16, 80]} />
         <meshPhysicalMaterial
-          color="#E8DCFA"
-          emissive="#E66A9D"
+          color="#E0E7FF"
+          emissive="#0EA5E9"
           emissiveIntensity={0.22}
           transparent
           opacity={0.72}
@@ -652,8 +652,8 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
         name="Mastermind"
         role="Your Event Strategist"
         statusText={mastermindTask || 'Planning the schedule...'}
-        accentColor="#9274C9"
-        tintColor="#EEE7FA"
+        accentColor="#6366F1"
+        tintColor="#EEF2FF"
         active={isMastermindActive}
         validated={isValidated}
         variant="mastermind"
@@ -665,8 +665,8 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
         name="Workhorse"
         role="Your Execution Manager"
         statusText={workhorseTask || 'Allocating budget & checklist...'}
-        accentColor="#D85B91"
-        tintColor="#FCE4ED"
+        accentColor="#0284C7"
+        tintColor="#E0F2FE"
         active={isWorkhorseActive}
         validated={isValidated}
         variant="workhorse"
@@ -686,11 +686,11 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
         onHover={onHoverAgent}
       />
 
-      <ConnectionArc from={POS_MASTERMIND} to={POS_VENUE} color="#9274C9" active={isMastermindActive} />
-      <TravelingParticle from={POS_MASTERMIND} to={POS_VENUE} color="#9274C9" active={isMastermindActive} />
+      <ConnectionArc from={POS_MASTERMIND} to={POS_VENUE} color="#6366F1" active={isMastermindActive} />
+      <TravelingParticle from={POS_MASTERMIND} to={POS_VENUE} color="#6366F1" active={isMastermindActive} />
 
-      <ConnectionArc from={POS_WORKHORSE} to={POS_VENUE} color="#D85B91" active={isWorkhorseActive} />
-      <TravelingParticle from={POS_WORKHORSE} to={POS_VENUE} color="#D85B91" active={isWorkhorseActive} offset={0.35} />
+      <ConnectionArc from={POS_WORKHORSE} to={POS_VENUE} color="#0284C7" active={isWorkhorseActive} />
+      <TravelingParticle from={POS_WORKHORSE} to={POS_VENUE} color="#0284C7" active={isWorkhorseActive} offset={0.35} />
 
       <ConnectionArc
         from={POS_AUDITOR}
@@ -736,23 +736,23 @@ export const EventPilotUniverse: React.FC<EventPilotUniverseProps> = (props) => 
   }, []);
 
   const fallbackUI = (
-    <div className="flex h-full flex-col items-center justify-center rounded-3xl bg-[#FFF8FA] p-6 text-center">
-      <div className="text-sm font-bold text-[#342B3A]">The EventPilot Universe</div>
-      <p className="mt-1 max-w-sm text-xs text-[#756B78]">
+    <div className="flex h-full flex-col items-center justify-center rounded-3xl bg-[#F6FAFF] p-6 text-center">
+      <div className="text-sm font-bold text-[#0F172A]">The EventPilot Universe</div>
+      <p className="mt-1 max-w-sm text-xs text-[#475569]">
         Mastermind (Lavender), Workhorse (Rose), and Devil&apos;s Advocate (Peach) are collaborating around your event venue.
       </p>
     </div>
   );
 
   return (
-    <div className="relative h-96 w-full overflow-hidden rounded-3xl border border-[#F0E3EA] bg-[#FFF8FA] shadow-xs sm:h-[460px]">
-      <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-[#F0E3EA] bg-white/90 px-3.5 py-1 text-xs font-semibold text-[#342B3A] shadow-xs">
-        <span className="h-2 w-2 rounded-full bg-[#D85B91]" />
+    <div className="relative h-96 w-full overflow-hidden rounded-3xl border border-[#E2E8F0] bg-[#F6FAFF] shadow-xs sm:h-[460px]">
+      <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white/90 px-3.5 py-1 text-xs font-semibold text-[#0F172A] shadow-xs">
+        <span className="h-2 w-2 rounded-full bg-[#0284C7]" />
         The EventPilot Universe (Drag to Orbit)
       </div>
 
       {hoveredAgent && (
-        <div className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-white/95 px-3.5 py-1 text-xs font-semibold text-[#B94D7A] shadow-xs">
+        <div className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-white/95 px-3.5 py-1 text-xs font-semibold text-[#0369A1] shadow-xs">
           Inspecting: {hoveredAgent}
         </div>
       )}

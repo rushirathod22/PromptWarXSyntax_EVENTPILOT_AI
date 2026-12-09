@@ -94,17 +94,17 @@ function friendlyStageLabel(stage: WorkflowStage): string {
 function getStatusPill(status: AgentCardStatus): { label: string; cls: string } {
   switch (status) {
     case 'IDLE':
-      return { label: 'Waiting', cls: 'bg-white text-[#9B929E] border-[#F0E3EA]' };
+      return { label: 'Waiting', cls: 'bg-white text-[#64748B] border-[#E2E8F0]' };
     case 'THINKING':
-      return { label: 'Thinking', cls: 'bg-white text-[#9274C9] border-[#D9CCF2]' };
+      return { label: 'Thinking', cls: 'bg-white text-[#6366F1] border-[#C7D2FE]' };
     case 'WORKING':
-      return { label: 'Working', cls: 'bg-white text-[#D85B91] border-[#F6D3E1]' };
+      return { label: 'Working', cls: 'bg-white text-[#0284C7] border-[#BAE6FD]' };
     case 'REVIEWING':
       return { label: 'Reviewing', cls: 'bg-white text-[#AD761D] border-[#F2DFB6]' };
     case 'REJECTED':
       return { label: 'Requested Fix', cls: 'bg-[#FDECEC] text-[#C34B55] border-[#F6C8CD]' };
     case 'REVISING':
-      return { label: 'Revising', cls: 'bg-[#EEE7FA] text-[#9274C9] border-[#D9CCF2]' };
+      return { label: 'Revising', cls: 'bg-[#EEF2FF] text-[#6366F1] border-[#C7D2FE]' };
     case 'APPROVED':
     case 'COMPLETED':
       return { label: 'Completed', cls: 'bg-[#E8F8EF] text-[#218653] border-[#BBE7CE]' };
@@ -159,10 +159,10 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
       {/* Friendly Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
             Your Event Planning Workspace
           </h1>
-          <p className="mt-1 text-sm text-[#756B78]">
+          <p className="mt-1 text-sm text-[#475569]">
             Your three AI specialists are working together to prepare and verify your event.
           </p>
         </div>
@@ -171,13 +171,13 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={() => onNavigate('budget')}
-              className="rounded-xl border border-[#F0E3EA] bg-white px-4 py-2 text-xs font-semibold text-[#342B3A] transition hover:border-[#D85B91]"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#0284C7]"
             >
               View Budget
             </button>
             <button
               onClick={() => onNavigate('audit')}
-              className="rounded-xl border border-[#F0E3EA] bg-white px-4 py-2 text-xs font-semibold text-[#342B3A] transition hover:border-[#D85B91]"
+              className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#0284C7]"
             >
               Quality Report
             </button>
@@ -200,13 +200,13 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
               <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-[#C34B55]" />
               <div>
                 <h2 className="text-sm font-bold text-[#C34B55]">Unable to reach AI planning service</h2>
-                <p className="mt-1 text-xs text-[#342B3A]">{error}</p>
+                <p className="mt-1 text-xs text-[#0F172A]">{error}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={onRetry}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6C8CD] bg-white px-3.5 py-2 text-xs font-semibold text-[#C34B55] hover:bg-[#FFF8FA]"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6C8CD] bg-white px-3.5 py-2 text-xs font-semibold text-[#C34B55] hover:bg-[#F6FAFF]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Retry Live AI
@@ -225,7 +225,7 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
       {/* TOP 3D SIGNATURE VISUALIZATION: THE EVENTPILOT UNIVERSE */}
       <Suspense
         fallback={
-          <div className="flex h-72 items-center justify-center rounded-3xl border border-[#F0E3EA] bg-[#FFF8FA] text-xs font-medium text-[#756B78] sm:h-80">
+          <div className="flex h-72 items-center justify-center rounded-3xl border border-[#E2E8F0] bg-[#F6FAFF] text-xs font-medium text-[#475569] sm:h-80">
             Loading 3D EventPilot Universe...
           </div>
         }
@@ -252,46 +252,46 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
       <div className="grid gap-5 md:grid-cols-3">
         {/* Card 1: Event Overview */}
         <div className="saas-card rounded-3xl p-6">
-          <div className="text-xs font-semibold text-[#9B929E]">Event Overview</div>
+          <div className="text-xs font-semibold text-[#64748B]">Event Overview</div>
           {input ? (
             <div className="mt-3 space-y-2.5">
-              <div className="text-lg font-bold text-[#342B3A]">{input.eventType}</div>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#756B78]">
+              <div className="text-lg font-bold text-[#0F172A]">{input.eventType}</div>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#475569]">
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5 text-[#D85B91]" />
+                  <Calendar className="h-3.5 w-3.5 text-[#0284C7]" />
                   {formatDisplayDate(input.eventDate)}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Users className="h-3.5 w-3.5 text-[#9274C9]" />
+                  <Users className="h-3.5 w-3.5 text-[#6366F1]" />
                   {input.guestCount} guests
                 </span>
               </div>
-              <div className="pt-1 text-sm font-semibold text-[#342B3A]">
-                Budget: <span className="text-[#B94D7A]">{formatINR(input.budget)}</span>
+              <div className="pt-1 text-sm font-semibold text-[#0F172A]">
+                Budget: <span className="text-[#0369A1]">{formatINR(input.budget)}</span>
               </div>
             </div>
           ) : (
-            <p className="mt-3 text-sm text-[#756B78]">Start a new event to see overview details.</p>
+            <p className="mt-3 text-sm text-[#475569]">Start a new event to see overview details.</p>
           )}
         </div>
 
         {/* Card 2: Planning Progress */}
         <div className="saas-card rounded-3xl p-6">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#9B929E]">Planning Progress</span>
-            <span className="text-xs font-bold text-[#B94D7A]">{progressPct}%</span>
+            <span className="text-xs font-semibold text-[#64748B]">Planning Progress</span>
+            <span className="text-xs font-bold text-[#0369A1]">{progressPct}%</span>
           </div>
-          <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#FCE4ED]">
+          <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#E0F2FE]">
             <motion.div
               animate={{ width: `${progressPct}%` }}
               transition={{ duration: 0.4 }}
               className="cta-gradient h-full rounded-full"
             />
           </div>
-          <div className="mt-3 text-sm font-semibold text-[#342B3A]">
+          <div className="mt-3 text-sm font-semibold text-[#0F172A]">
             {friendlyStageLabel(stage)}
           </div>
-          <div className="mt-1 text-xs text-[#756B78]">
+          <div className="mt-1 text-xs text-[#475569]">
             {prepTasks.length > 0
               ? `${completedTasks} tasks completed • ${remainingTasks} remaining`
               : 'Tasks will appear as Mastermind finishes.'}
@@ -300,11 +300,11 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
 
         {/* Card 3: Plan Validation */}
         <div className="saas-card rounded-3xl p-6">
-          <div className="text-xs font-semibold text-[#9B929E]">Plan Validation</div>
+          <div className="text-xs font-semibold text-[#64748B]">Plan Validation</div>
           {plan ? (
             <div className="mt-3 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#756B78]">Audit Status</span>
+                <span className="text-[#475569]">Audit Status</span>
                 <span
                   className={cn(
                     'rounded-full px-2.5 py-0.5 font-semibold',
@@ -317,26 +317,26 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#756B78]">Budget Check</span>
+                <span className="text-[#475569]">Budget Check</span>
                 <span className={plan.validation.budgetValid ? 'font-semibold text-[#218653]' : 'font-semibold text-[#C34B55]'}>
                   {plan.validation.budgetValid ? 'Within Limit' : 'Overrun'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#756B78]">Schedule Check</span>
+                <span className="text-[#475569]">Schedule Check</span>
                 <span className={plan.validation.scheduleValid ? 'font-semibold text-[#218653]' : 'font-semibold text-[#C34B55]'}>
                   {plan.validation.scheduleValid ? 'No Conflicts' : 'Needs Fix'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#756B78]">Outstanding Issues</span>
-                <span className="font-semibold text-[#342B3A]">
+                <span className="text-[#475569]">Outstanding Issues</span>
+                <span className="font-semibold text-[#0F172A]">
                   {plan.devilsAdvocate.unresolvedIssues.length}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="mt-3 text-sm text-[#756B78]">
+            <div className="mt-3 text-sm text-[#475569]">
               Validation results will appear once Devil&apos;s Advocate completes the audit.
             </div>
           )}
@@ -347,8 +347,8 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
       <section className="saas-card rounded-3xl p-6 sm:p-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#342B3A]">AI Specialist Collaboration</h2>
-            <p className="mt-0.5 text-sm text-[#756B78]">{handoffBanner}</p>
+            <h2 className="text-lg font-bold text-[#0F172A]">AI Specialist Collaboration</h2>
+            <p className="mt-0.5 text-sm text-[#475569]">{handoffBanner}</p>
           </div>
           {plan && plan.roundsExecuted > 0 && (
             <span className="rounded-full bg-[#FFF5DF] px-3 py-1 text-xs font-semibold text-[#AD761D]">
@@ -383,7 +383,7 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
 
           {/* Animated Curved Connector 1 -> 2 */}
           <div className="hidden items-center justify-center lg:flex lg:col-span-1">
-            <CurvedConnector active={isMtoW} color="#9274C9" />
+            <CurvedConnector active={isMtoW} color="#6366F1" />
           </div>
 
           {/* AGENT 2: WORKHORSE */}
@@ -410,7 +410,7 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
 
           {/* Animated Curved Connector 2 <-> 3 */}
           <div className="hidden items-center justify-center lg:flex lg:col-span-1">
-            <CurvedConnector active={isWtoD || isRevision} reverse={isRevision} color={isRevision ? '#C34B55' : '#D85B91'} />
+            <CurvedConnector active={isWtoD || isRevision} reverse={isRevision} color={isRevision ? '#C34B55' : '#0284C7'} />
           </div>
 
           {/* AGENT 3: DEVIL'S ADVOCATE */}
@@ -449,12 +449,12 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
                   key={`${corr.round}_${corr.responsibleAgent}`}
                   className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-3 text-xs"
                 >
-                  <div className="text-[#342B3A]">
+                  <div className="text-[#0F172A]">
                     <span className="font-semibold">Round {corr.round}:</span> {corr.reason}
                   </div>
                   <div className="flex items-center gap-2 font-medium">
                     <span className="text-[#C34B55]">{corr.beforeSummary}</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#9B929E]" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#64748B]" />
                     <span className="text-[#218653]">{corr.afterSummary}</span>
                   </div>
                 </div>
@@ -468,18 +468,18 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
       <section className="saas-card rounded-3xl p-6 sm:p-8">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-[#342B3A]">What is happening with your event?</h2>
-            <p className="text-xs text-[#756B78]">
+            <h2 className="text-lg font-bold text-[#0F172A]">What is happening with your event?</h2>
+            <p className="text-xs text-[#475569]">
               Live plain-language updates from your three AI specialists.
             </p>
           </div>
-          <span className="rounded-full bg-[#FFF0F5] px-3 py-1 text-xs font-semibold text-[#B94D7A]">
+          <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#0369A1]">
             {activityLog.length} updates
           </span>
         </div>
 
         {activityLog.length === 0 ? (
-          <div className="rounded-2xl bg-[#FFF8FA] py-12 text-center text-sm text-[#756B78]">
+          <div className="rounded-2xl bg-[#F6FAFF] py-12 text-center text-sm text-[#475569]">
             Launch an event from the wizard to watch your AI team collaborate step-by-step.
           </div>
         ) : (
@@ -491,7 +491,7 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
                   key={item.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA]/60 p-4 transition hover:bg-white"
+                  className="rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF]/60 p-4 transition hover:bg-white"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
@@ -499,9 +499,9 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
                         className={cn(
                           'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
                           item.actor === 'mastermind'
-                            ? 'bg-[#EEE7FA] text-[#9274C9]'
+                            ? 'bg-[#EEF2FF] text-[#6366F1]'
                             : item.actor === 'workhorse'
-                              ? 'bg-[#FCE4ED] text-[#D85B91]'
+                              ? 'bg-[#E0F2FE] text-[#0284C7]'
                               : item.actor === 'devils_advocate'
                                 ? 'bg-[#FFF5DF] text-[#AD761D]'
                                 : 'bg-[#E8F8EF] text-[#218653]'
@@ -518,20 +518,20 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
                         )}
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-[#342B3A]">{item.title}</div>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#756B78]">{item.detail}</p>
+                        <div className="text-sm font-semibold text-[#0F172A]">{item.title}</div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#475569]">{item.detail}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs text-[#9B929E]">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
                         <Clock className="h-3 w-3" />
                         {item.timestamp}
                       </span>
                       <button
                         type="button"
                         onClick={() => setExpandedLogId(isExpanded ? null : item.id)}
-                        className="rounded-lg p-1 text-[#9B929E] hover:bg-[#FCE4ED] hover:text-[#B94D7A]"
+                        className="rounded-lg p-1 text-[#64748B] hover:bg-[#E0F2FE] hover:text-[#0369A1]"
                         aria-label="Toggle technical details"
                       >
                         {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -540,7 +540,7 @@ export const CommandCenterPage: React.FC<CommandCenterPageProps> = ({
                   </div>
 
                   {isExpanded && (
-                    <div className="mt-3 rounded-xl border border-[#F0E3EA] bg-white p-3 font-mono text-[11px] text-[#756B78]">
+                    <div className="mt-3 rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-[11px] text-[#475569]">
                       Actor: {item.actor} • Type: {item.type} • Event ID: {item.id}
                     </div>
                   )}
@@ -580,13 +580,13 @@ const SpecialistCard: React.FC<SpecialistCardProps> = ({
 
   const surface =
     theme === 'lavender'
-      ? 'bg-[#EEE7FA]/65 border-[#D9CCF2]'
+      ? 'bg-[#EEF2FF]/65 border-[#C7D2FE]'
       : theme === 'pink'
-        ? 'bg-[#FFF0F5] border-[#F6D3E1]'
+        ? 'bg-[#EFF6FF] border-[#BAE6FD]'
         : 'bg-[#FFF5DF]/80 border-[#F2DFB6]';
 
   const iconColor =
-    theme === 'lavender' ? 'text-[#9274C9]' : theme === 'pink' ? 'text-[#D85B91]' : 'text-[#AD761D]';
+    theme === 'lavender' ? 'text-[#6366F1]' : theme === 'pink' ? 'text-[#0284C7]' : 'text-[#AD761D]';
 
   return (
     <motion.div
@@ -595,7 +595,7 @@ const SpecialistCard: React.FC<SpecialistCardProps> = ({
       className={cn(
         'flex h-full flex-col justify-between rounded-3xl border p-5 transition',
         surface,
-        isActive && 'ring-2 ring-[#D85B91]/40 shadow-md'
+        isActive && 'ring-2 ring-[#0284C7]/40 shadow-md'
       )}
     >
       <div>
@@ -605,8 +605,8 @@ const SpecialistCard: React.FC<SpecialistCardProps> = ({
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#342B3A]">{name}</h3>
-              <div className="text-xs font-medium text-[#756B78]">{role}</div>
+              <h3 className="text-base font-bold text-[#0F172A]">{name}</h3>
+              <div className="text-xs font-medium text-[#475569]">{role}</div>
             </div>
           </div>
           <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', pill.cls)}>
@@ -614,17 +614,17 @@ const SpecialistCard: React.FC<SpecialistCardProps> = ({
           </span>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-[#756B78]">{description}</p>
+        <p className="mt-3 text-xs leading-relaxed text-[#475569]">{description}</p>
 
-        <div className="mt-4 rounded-2xl bg-white/90 p-3 text-xs font-medium text-[#342B3A]">
+        <div className="mt-4 rounded-2xl bg-white/90 p-3 text-xs font-medium text-[#0F172A]">
           {currentActivity}
         </div>
       </div>
 
-      <ul className="mt-4 space-y-1 border-t border-black/5 pt-3 text-xs text-[#756B78]">
+      <ul className="mt-4 space-y-1 border-t border-black/5 pt-3 text-xs text-[#475569]">
         {highlights.map((h, i) => (
           <li key={i} className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#D85B91]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#0284C7]" />
             <span>{h}</span>
           </li>
         ))}

@@ -46,6 +46,7 @@ export function App() {
   const [promptsOpen, setPromptsOpen] = useState(false);
   const [setupPrefill, setSetupPrefill] = useState<{
     eventType?: string;
+    eventDate?: string;
     budget?: number;
     guestCount?: number;
   } | null>(null);

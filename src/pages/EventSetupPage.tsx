@@ -19,7 +19,7 @@ import { checkApiHealth, type HealthStatus } from '../services/geminiService';
 interface EventSetupPageProps {
   onLaunch: (input: EventInput, useDemoMode: boolean) => void;
   isRunning: boolean;
-  prefill?: { eventType?: string; budget?: number; guestCount?: number } | null;
+  prefill?: { eventType?: string; eventDate?: string; budget?: number; guestCount?: number } | null;
 }
 
 export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunning, prefill }) => {
@@ -37,7 +37,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
   const [customEventName, setCustomEventName] = useState<string>(
     initialPreset === 'Custom Event' && prefill?.eventType ? prefill.eventType : ''
   );
-  const [eventDate, setEventDate] = useState<string>(defaultDate);
+  const [eventDate, setEventDate] = useState<string>(prefill?.eventDate || defaultDate);
   const [budgetStr, setBudgetStr] = useState<string>(String(prefill?.budget ?? 100000));
   const [guestsStr, setGuestsStr] = useState<string>(String(prefill?.guestCount ?? 300));
   const [health, setHealth] = useState<HealthStatus | null>(null);
@@ -93,19 +93,19 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#342B3A] sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
               Tell Us About Your Event
             </h1>
-            <p className="mt-1 text-sm text-[#756B78]">
+            <p className="mt-1 text-sm text-[#475569]">
               Share four quick details and our three AI specialists will prepare and verify your plan.
             </p>
           </div>
-          <div className="rounded-full border border-[#F0E3EA] bg-white px-4 py-1.5 text-xs font-semibold text-[#B94D7A] shadow-sm">
+          <div className="rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-xs font-semibold text-[#0369A1] shadow-sm">
             {completedCount} of 4 details ready
           </div>
         </div>
 
-        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#FCE4ED]">
+        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#E0F2FE]">
           <motion.div
             animate={{ width: `${(completedCount / 4) * 100}%` }}
             transition={{ duration: 0.3 }}
@@ -118,11 +118,11 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
         {/* 1. Event Type */}
         <div className="saas-card rounded-3xl p-6 sm:p-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <label className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
-              <Sparkles className="h-4 w-4 text-[#D85B91]" />
+            <label className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+              <Sparkles className="h-4 w-4 text-[#0284C7]" />
               1. What kind of event are you planning?
             </label>
-            <span className="text-xs text-[#9B929E]">Choose a preset or enter a custom event</span>
+            <span className="text-xs text-[#64748B]">Choose a preset or enter a custom event</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -136,8 +136,8 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
                   className={cn(
                     'rounded-2xl border px-4 py-3 text-left text-xs font-semibold transition',
                     active
-                      ? 'border-[#D85B91] bg-[#FFF0F5] text-[#B94D7A] shadow-sm'
-                      : 'border-[#F0E3EA] bg-white text-[#756B78] hover:border-[#D85B91]/50 hover:text-[#342B3A]'
+                      ? 'border-[#0284C7] bg-[#EFF6FF] text-[#0369A1] shadow-sm'
+                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#0284C7]/50 hover:text-[#0F172A]'
                   )}
                 >
                   {preset}
@@ -155,7 +155,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
                 value={customEventName}
                 onChange={(e) => setCustomEventName(e.target.value)}
                 placeholder="e.g., Robotics Expo, Alumni Meetup, Charity Gala..."
-                className="w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-4 py-3 text-sm text-[#342B3A] placeholder-[#9B929E] focus:border-[#D85B91] focus:outline-none"
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] px-4 py-3 text-sm text-[#0F172A] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none"
               />
             </div>
           )}
@@ -165,8 +165,8 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
         <div className="grid gap-5 md:grid-cols-3">
           {/* Event Date */}
           <div className="saas-card rounded-3xl p-6">
-            <label htmlFor="wizard-date" className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
-              <Calendar className="h-4 w-4 text-[#9274C9]" />
+            <label htmlFor="wizard-date" className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+              <Calendar className="h-4 w-4 text-[#6366F1]" />
               2. Event Date
             </label>
             <input
@@ -175,16 +175,16 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
               value={eventDate}
               min={today}
               onChange={(e) => setEventDate(e.target.value)}
-              className="mt-3 w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2.5 text-sm font-medium text-[#342B3A] focus:border-[#D85B91] focus:outline-none"
+              className="mt-3 w-full rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] px-3.5 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
             />
             <div className="mt-3">
               {dateIntel.isValid ? (
-                <div className="rounded-2xl bg-[#EEE7FA]/60 p-3 text-xs">
-                  <div className="flex items-center gap-1.5 font-semibold text-[#9274C9]">
+                <div className="rounded-2xl bg-[#EEF2FF]/60 p-3 text-xs">
+                  <div className="flex items-center gap-1.5 font-semibold text-[#6366F1]">
                     <Clock className="h-3.5 w-3.5" />
                     {dateIntel.modeLabel}
                   </div>
-                  <div className="mt-1 text-[#756B78]">
+                  <div className="mt-1 text-[#475569]">
                     {dateIntel.isSameDay
                       ? 'Same-day event (0 days lead time)'
                       : `${dateIntel.daysUntilEvent} day(s) remaining`}
@@ -200,8 +200,8 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
 
           {/* Total Budget */}
           <div className="saas-card rounded-3xl p-6">
-            <label htmlFor="wizard-budget" className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
-              <IndianRupee className="h-4 w-4 text-[#D85B91]" />
+            <label htmlFor="wizard-budget" className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+              <IndianRupee className="h-4 w-4 text-[#0284C7]" />
               3. Total Budget (INR)
             </label>
             <input
@@ -212,11 +212,11 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
               value={budgetStr}
               onChange={(e) => setBudgetStr(e.target.value)}
               placeholder="100000"
-              className="mt-3 w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2.5 text-sm font-semibold text-[#342B3A] focus:border-[#D85B91] focus:outline-none"
+              className="mt-3 w-full rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
             />
-            <div className="mt-3 rounded-2xl bg-[#FFF0F5] p-3 text-xs">
-              <div className="text-[#756B78]">Formatted ceiling</div>
-              <div className="mt-0.5 text-sm font-bold text-[#B94D7A]">
+            <div className="mt-3 rounded-2xl bg-[#EFF6FF] p-3 text-xs">
+              <div className="text-[#475569]">Formatted ceiling</div>
+              <div className="mt-0.5 text-sm font-bold text-[#0369A1]">
                 {isBudgetValid ? formatINR(budget) : 'Min ₹1,000 required'}
               </div>
             </div>
@@ -224,7 +224,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
 
           {/* Guest Count */}
           <div className="saas-card rounded-3xl p-6">
-            <label htmlFor="wizard-guests" className="flex items-center gap-2 text-sm font-bold text-[#342B3A]">
+            <label htmlFor="wizard-guests" className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
               <Users className="h-4 w-4 text-[#218653]" />
               4. Number of Guests
             </label>
@@ -236,10 +236,10 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
               value={guestsStr}
               onChange={(e) => setGuestsStr(e.target.value)}
               placeholder="300"
-              className="mt-3 w-full rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] px-3.5 py-2.5 text-sm font-semibold text-[#342B3A] focus:border-[#D85B91] focus:outline-none"
+              className="mt-3 w-full rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
             />
             <div className="mt-3 rounded-2xl bg-[#E8F8EF] p-3 text-xs">
-              <div className="text-[#756B78]">Est. budget per guest</div>
+              <div className="text-[#475569]">Est. budget per guest</div>
               <div className="mt-0.5 text-sm font-bold text-[#218653]">
                 {isBudgetValid && isGuestsValid
                   ? `${formatINR(Math.round(budget / guestCount))} / guest`
@@ -253,11 +253,11 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
         <div className="saas-card rounded-3xl p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EEE7FA] text-[#9274C9]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#6366F1]">
                 <Cpu className="h-5 w-5" />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#342B3A]">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0F172A]">
                   AI Planning Engine
                   {health?.geminiConfigured ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F8EF] px-2.5 py-0.5 text-xs font-semibold text-[#218653]">
@@ -271,7 +271,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs text-[#756B78]">
+                <p className="mt-1 text-xs text-[#475569]">
                   {preferDemoMode
                     ? 'Demo Mode selected: runs clearly-labelled local simulation of the three-agent workflow.'
                     : 'Live Gemini AI: runs Mastermind, Workhorse, and Devil’s Advocate on the backend.'}
@@ -279,7 +279,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-2xl border border-[#F0E3EA] bg-[#FFF8FA] p-1 text-xs">
+            <div className="flex items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] p-1 text-xs">
               <button
                 type="button"
                 disabled={!health?.geminiConfigured}
@@ -288,7 +288,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
                   'rounded-xl px-3.5 py-2 font-semibold transition',
                   !preferDemoMode && health?.geminiConfigured
                     ? 'cta-gradient text-white shadow-sm'
-                    : 'text-[#756B78] disabled:opacity-40'
+                    : 'text-[#475569] disabled:opacity-40'
                 )}
               >
                 Live Gemini AI
@@ -300,7 +300,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
                   'rounded-xl px-3.5 py-2 font-semibold transition',
                   preferDemoMode
                     ? 'bg-[#FFF5DF] text-[#AD761D]'
-                    : 'text-[#756B78]'
+                    : 'text-[#475569]'
                 )}
               >
                 Demo Mode
