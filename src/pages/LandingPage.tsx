@@ -368,17 +368,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Interactive 3D Miniature Event Venue + Floating Illustrative Cards */}
+          {/* RIGHT COLUMN: Seamless Transparent 3D Scene Floating Directly on Hero Background */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="relative lg:col-span-6"
           >
-            <div className="relative rounded-3xl border border-[#E2E8F0] bg-[#F6FAFF]/80 p-2 shadow-sm">
+            <div className="relative">
               <Suspense
                 fallback={
-                  <div className="flex h-[380px] items-center justify-center rounded-3xl bg-[#F6FAFF] text-xs font-medium text-[#475569] sm:h-[460px] lg:h-[520px]">
+                  <div className="flex h-[380px] items-center justify-center text-xs font-medium text-[#475569] sm:h-[460px] lg:h-[520px]">
                     Loading 3D Event Universe...
                   </div>
                 }
@@ -391,7 +391,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.55 }}
-                className="pointer-events-none absolute left-4 top-4 hidden items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3.5 py-2 shadow-md sm:flex"
+                className="pointer-events-none absolute left-2 top-4 hidden items-center gap-2 rounded-2xl border border-[#E2E8F0]/80 bg-white/90 px-3.5 py-2 shadow-md backdrop-blur-sm sm:flex"
               >
                 <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#6366F1]">
                   <Brain className="h-4 w-4" />
@@ -406,7 +406,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 initial={{ opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.7 }}
-                className="pointer-events-none absolute right-4 top-12 hidden items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3.5 py-2 shadow-md sm:flex"
+                className="pointer-events-none absolute right-2 top-12 hidden items-center gap-2 rounded-2xl border border-[#E2E8F0]/80 bg-white/90 px-3.5 py-2 shadow-md backdrop-blur-sm sm:flex"
               >
                 <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
                   <Wallet className="h-4 w-4" />
@@ -421,7 +421,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.85 }}
-                className="pointer-events-none absolute bottom-4 right-4 hidden items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3.5 py-2 shadow-md sm:flex"
+                className="pointer-events-none absolute bottom-4 right-2 hidden items-center gap-2 rounded-2xl border border-[#E2E8F0]/80 bg-white/90 px-3.5 py-2 shadow-md backdrop-blur-sm sm:flex"
               >
                 <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#E8F8EF] text-[#218653]">
                   <ShieldCheck className="h-4 w-4" />

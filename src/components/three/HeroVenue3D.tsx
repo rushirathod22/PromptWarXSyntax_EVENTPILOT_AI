@@ -384,9 +384,11 @@ export const HeroVenue3D: React.FC = () => {
         <HeroWebGLErrorBoundary fallback={fallback}>
           <Canvas
             shadows
+            gl={{ alpha: true, antialias: true }}
             dpr={[1, 1.75]}
-            camera={{ position: [0, 3.1, 7.2], fov: 42 }}
+            camera={{ position: [0, 3.0, 7.0], fov: 42 }}
             frameloop={inView && !reducedMotion ? 'always' : 'demand'}
+            style={{ background: 'transparent' }}
           >
             <Environment preset="studio" environmentIntensity={0.65} />
             <ambientLight intensity={0.75} />
