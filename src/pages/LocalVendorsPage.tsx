@@ -21,6 +21,7 @@ import {
 } from '../types';
 import { formatINR, cn } from '../utils/formatters';
 import { applyVendorToBudgetAndReAudit } from '../services/orchestrationService';
+import { VenueMap } from '../components/map/VenueMap';
 
 interface LocalVendorsPageProps {
   plan: OrchestrationResult;
@@ -159,10 +160,6 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
     if (filterMode === 'within_budget') return v.budgetCompatibility === 'compatible';
     return true;
   });
-
-  const mapEmbedUrl = results
-    ? `https://www.openstreetmap.org/export/embed.html?bbox=${results.center.lon - 0.05},${results.center.lat - 0.04},${results.center.lon + 0.05},${results.center.lat + 0.04}&layer=mapnik&marker=${results.center.lat},${results.center.lon}`
-    : null;
 
   return (
     <div className="space-y-8">
@@ -387,30 +384,27 @@ export const LocalVendorsPage: React.FC<LocalVendorsPageProps> = ({
             </div>
           </div>
 
-          {mapEmbedUrl && (
-            <div className="saas-card overflow-hidden rounded-3xl">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F6FAFF] px-5 py-3 text-xs">
-                <span className="font-semibold text-[#0F172A]">
-                  Map View: {results.geocodedDisplayName}
-                </span>
-                <a
-                  href={`https://www.openstreetmap.org/?mlat=${results.center.lat}&mlon=${results.center.lon}#map=13/${results.center.lat}/${results.center.lon}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#0284C7] hover:underline"
-                >
-                  Open Full Map
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-              <iframe
-                title="Local Event Partners Map"
-                src={mapEmbedUrl}
-                className="h-64 w-full border-0"
-                loading="lazy"
-              />
+          <div className="saas-card overflow-hidden rounded-3xl">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F6FAFF] px-5 py-3 text-xs">
+              <span className="font-semibold text-[#0F172A]">
+                Interactive Map: {results.geocodedDisplayName} ({displayedVendors.length} pins)
+              </span>
+              <a
+                href={`https://www.openstreetmap.org/?mlat=${results.center.lat}&mlon=${results.center.lon}#map=13/${results.center.lat}/${results.center.lon}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[#0284C7] hover:underline"
+              >
+                Open in OpenStreetMap
+                <ExternalLink className="h-3 w-3" />
+              </a>
             </div>
-          )}
+            <VenueMap
+              center={results.center}
+              vendors={displayedVendors}
+              heightClass="h-72"
+            />
+          </div>
 
           {displayedVendors.length === 0 ? (
             <div className="saas-card rounded-3xl py-12 text-center text-sm text-[#475569]">
