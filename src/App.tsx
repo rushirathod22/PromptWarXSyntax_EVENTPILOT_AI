@@ -24,6 +24,9 @@ const SchedulePage = lazy(() => import('./pages/SchedulePage').then((m) => ({ de
 const BudgetPage = lazy(() => import('./pages/BudgetPage').then((m) => ({ default: m.BudgetPage })));
 const ChecklistPage = lazy(() => import('./pages/ChecklistPage').then((m) => ({ default: m.ChecklistPage })));
 const AuditPage = lazy(() => import('./pages/AuditPage').then((m) => ({ default: m.AuditPage })));
+const LocalVendorsPage = lazy(() =>
+  import('./pages/LocalVendorsPage').then((m) => ({ default: m.LocalVendorsPage }))
+);
 const CrisisLabPage = lazy(() => import('./pages/CrisisLabPage').then((m) => ({ default: m.CrisisLabPage })));
 const FinalPlanPage = lazy(() => import('./pages/FinalPlanPage').then((m) => ({ default: m.FinalPlanPage })));
 
@@ -62,6 +65,7 @@ export function App() {
   const [partialWorkhorse, setPartialWorkhorse] = useState<WorkhorseOutput | null>(null);
   const [partialAudit, setPartialAudit] = useState<DevilsAdvocateOutput | null>(null);
   const [plan, setPlan] = useState<OrchestrationResult | null>(null);
+  const [previousPlan, setPreviousPlan] = useState<OrchestrationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const launchOrchestration = useCallback(async (input: EventInput, useDemoMode: boolean) => {
@@ -70,6 +74,7 @@ export function App() {
     setIsRunning(true);
     setError(null);
     setPlan(null);
+    setPreviousPlan(null);
     setStage('GENERATING');
     setAgentStates(INITIAL_AGENT_STATES);
     setHandoffs([]);
@@ -199,6 +204,22 @@ export function App() {
           {screen === 'budget' && plan && <BudgetPage plan={plan} />}
           {screen === 'checklist' && plan && (
             <ChecklistPage plan={plan} onToggleChecklist={handleToggleChecklist} />
+          )}
+          {screen === 'local-vendors' && plan && (
+            <LocalVendorsPage
+              plan={plan}
+              previousPlan={previousPlan}
+              onUpdatePlan={(updated, preserve) => {
+                if (preserve && !previousPlan) setPreviousPlan(plan);
+                setPlan(updated);
+              }}
+              onRestorePrevious={() => {
+                if (previousPlan) {
+                  setPlan(previousPlan);
+                  setPreviousPlan(null);
+                }
+              }}
+            />
           )}
           {screen === 'audit' && plan && <AuditPage plan={plan} />}
           {screen === 'crisis-lab' && plan && <CrisisLabPage originalPlan={plan} />}

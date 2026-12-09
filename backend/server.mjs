@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { callGeminiJSON } from './agents/geminiClient.mjs';
 import { executeBackendOrchestration } from './orchestrator.mjs';
+import { discoverLocalVendors } from './vendors/vendorDiscovery.mjs';
 
 dotenv.config();
 
@@ -95,6 +96,36 @@ app.post('/api/plan/stream', async (req, res) => {
       message: err instanceof Error ? err.message : 'Backend orchestration failed.',
     });
     res.end();
+  }
+});
+
+// Location-aware real-world vendor discovery (OpenStreetMap + Gemini suitability)
+app.post('/api/vendors/search', async (req, res) => {
+  const { location, category, eventType, guestCount, budget, budgetCategories } = req.body ?? {};
+  if (typeof location !== 'string' || location.trim().length < 2) {
+    return res.status(400).json({ error: 'INVALID_LOCATION', message: 'Please enter a valid city or area name.' });
+  }
+  if (typeof category !== 'string' || !category.trim()) {
+    return res.status(400).json({ error: 'INVALID_CATEGORY', message: 'Vendor category is required.' });
+  }
+
+  try {
+    const result = await discoverLocalVendors({
+      location: location.trim(),
+      category: category.trim(),
+      eventType: eventType || 'Event',
+      guestCount: Number(guestCount) || 100,
+      budget: Number(budget) || 50000,
+      budgetCategories: Array.isArray(budgetCategories) ? budgetCategories : [],
+      apiKey: process.env.GEMINI_API_KEY?.trim() || '',
+      model: GEMINI_MODEL,
+    });
+    return res.json(result);
+  } catch (err) {
+    return res.status(502).json({
+      error: 'VENDOR_DISCOVERY_ERROR',
+      message: err instanceof Error ? err.message : 'Failed to discover local vendors.',
+    });
   }
 });
 

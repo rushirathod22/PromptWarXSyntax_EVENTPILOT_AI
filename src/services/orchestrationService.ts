@@ -712,3 +712,118 @@ export async function runCrisisSimulation(
     scheduleChanges,
   };
 }
+
+export async function applyVendorToBudgetAndReAudit(params: {
+  plan: OrchestrationResult;
+  vendorName: string;
+  matchedBudgetCategory: string;
+  vendorQuoteINR: number;
+}): Promise<OrchestrationResult> {
+  const { plan, vendorName, matchedBudgetCategory, vendorQuoteINR } = params;
+  const previousTotal = plan.workhorse.totalAllocated;
+
+  const updatedCategories = plan.workhorse.budgetCategories.map((cat) =>
+    cat.category.toLowerCase() === matchedBudgetCategory.toLowerCase()
+      ? {
+          ...cat,
+          estimatedAmount: Math.round(vendorQuoteINR),
+          description: `${cat.description} [Selected Partner: ${vendorName}]`,
+        }
+      : cat
+  );
+
+  const updatedWorkhorse: WorkhorseOutput = {
+    ...plan.workhorse,
+    status: 'revised',
+    budgetCategories: updatedCategories,
+    revisedItems: [
+      ...(plan.workhorse.revisedItems ?? []),
+      `Updated "${matchedBudgetCategory}" to ${formatINR(vendorQuoteINR)} for selected local partner "${vendorName}".`,
+    ],
+  };
+
+  const validation = runDeterministicValidation({
+    userBudget: plan.input.budget,
+    dateIntelligence: plan.dateIntelligence,
+    mastermind: plan.mastermind,
+    workhorse: updatedWorkhorse,
+  });
+
+  updatedWorkhorse.totalAllocated = validation.totalAllocated;
+  updatedWorkhorse.remainingBudget = validation.remainingBudget;
+  updatedWorkhorse.costPerGuest = Math.round(
+    validation.totalAllocated / Math.max(1, plan.input.guestCount)
+  );
+
+  let audit: DevilsAdvocateOutput;
+  if (plan.isDemoMode) {
+    audit = generateDemoAudit(updatedWorkhorse, plan.input.budget, false);
+  } else {
+    try {
+      audit = await callAgentJSON<DevilsAdvocateOutput>({
+        systemInstruction: DEVILS_ADVOCATE_SYSTEM_PROMPT,
+        userPrompt: buildAuditPrompt({
+          input: plan.input,
+          dateIntel: plan.dateIntelligence,
+          mastermind: plan.mastermind,
+          workhorse: updatedWorkhorse,
+          validation,
+          round: plan.roundsExecuted + 1,
+        }),
+      });
+    } catch {
+      audit = generateDemoAudit(updatedWorkhorse, plan.input.budget, false);
+    }
+  }
+
+  audit.issues = mergeValidationIntoIssues(audit.issues ?? [], validation.issues);
+  const blocking = audit.issues.filter(
+    (i) => i.severity === 'critical' || i.severity === 'high'
+  );
+  audit.unresolvedIssues = blocking;
+  audit.auditStatus = validation.valid && blocking.length === 0 ? 'approved' : 'needs_attention';
+
+  const finalStatus: OrchestrationResult['finalStatus'] =
+    validation.valid && blocking.length === 0 ? 'VALIDATED' : 'NEEDS ATTENTION';
+
+  const newCorrection: CorrectionRecord = {
+    round: plan.roundsExecuted + 1,
+    timestamp: nowTime(),
+    responsibleAgent: 'workhorse',
+    reason: `Local partner "${vendorName}" applied to "${matchedBudgetCategory}" (${formatINR(vendorQuoteINR)}).`,
+    issuesDetected: blocking,
+    correctionDirective:
+      validation.overrunAmount > 0
+        ? `Selecting "${vendorName}" caused a ${formatINR(validation.overrunAmount)} budget overrun. Reduce non-essential categories or choose a lower-cost partner.`
+        : 'Revised allocation stays within the budget ceiling.',
+    beforeSummary: `Previous total: ${formatINR(previousTotal)}`,
+    afterSummary: `Updated total: ${formatINR(validation.totalAllocated)}`,
+    beforeBudgetTotal: previousTotal,
+    afterBudgetTotal: validation.totalAllocated,
+    resolved: validation.valid,
+  };
+
+  return {
+    ...plan,
+    workhorse: updatedWorkhorse,
+    devilsAdvocate: audit,
+    validation,
+    finalStatus,
+    roundsExecuted: plan.roundsExecuted + 1,
+    correctionHistory: [...plan.correctionHistory, newCorrection],
+    activityLog: [
+      {
+        id: uid('act'),
+        timestamp: nowTime(),
+        actor: 'devils_advocate',
+        title: `Re-Audited Budget After Selecting ${vendorName}`,
+        detail:
+          validation.overrunAmount > 0
+            ? `Budget overrun detected: ${formatINR(validation.overrunAmount)} over ${formatINR(plan.input.budget)} ceiling.`
+            : `Updated budget (${formatINR(validation.totalAllocated)}) passed validation.`,
+        type: validation.overrunAmount > 0 ? 'warning' : 'success',
+      },
+      ...plan.activityLog,
+    ],
+  };
+}

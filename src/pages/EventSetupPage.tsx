@@ -40,6 +40,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
   const [eventDate, setEventDate] = useState<string>(prefill?.eventDate || defaultDate);
   const [budgetStr, setBudgetStr] = useState<string>(String(prefill?.budget ?? 100000));
   const [guestsStr, setGuestsStr] = useState<string>(String(prefill?.guestCount ?? 300));
+  const [locationStr, setLocationStr] = useState<string>('');
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [preferDemoMode, setPreferDemoMode] = useState<boolean>(false);
 
@@ -79,6 +80,7 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
         eventDate,
         budget: Math.round(budget),
         guestCount,
+        ...(locationStr.trim() ? { location: locationStr.trim() } : {}),
       },
       preferDemoMode
     );
@@ -247,6 +249,21 @@ export const EventSetupPage: React.FC<EventSetupPageProps> = ({ onLaunch, isRunn
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Optional Location for EventPilot Local */}
+        <div className="saas-card rounded-3xl p-5 sm:p-6">
+          <label htmlFor="wizard-location" className="block text-sm font-bold text-[#0F172A]">
+            Event Location <span className="font-normal text-[#64748B]">(Optional — for EventPilot Local vendor discovery)</span>
+          </label>
+          <input
+            id="wizard-location"
+            type="text"
+            value={locationStr}
+            onChange={(e) => setLocationStr(e.target.value)}
+            placeholder="e.g., Pune, Mumbai, Bengaluru, Connaught Place Delhi..."
+            className="mt-2.5 w-full rounded-2xl border border-[#E2E8F0] bg-[#F6FAFF] px-4 py-2.5 text-sm text-[#0F172A] placeholder-[#64748B] focus:border-[#0284C7] focus:outline-none"
+          />
         </div>
 
         {/* AI Execution Engine Card */}

@@ -5,6 +5,7 @@ export interface EventInput {
   eventDate: string; // YYYY-MM-DD
   budget: number;    // INR
   guestCount: number;
+  location?: string; // Optional city/area for EventPilot Local
 }
 
 export interface DateIntelligence {

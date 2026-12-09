@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   Calendar,
   Users,
+  MapPin,
 } from 'lucide-react';
 import type { OrchestrationResult } from '../../types';
 import { cn, formatDisplayDate } from '../../utils/formatters';
@@ -27,6 +28,7 @@ export type AppScreen =
   | 'schedule'
   | 'budget'
   | 'checklist'
+  | 'local-vendors'
   | 'audit'
   | 'crisis-lab'
   | 'final-plan';
@@ -51,6 +53,7 @@ const WORKSPACE_NAV: {
   { id: 'schedule', label: 'Event Schedule', icon: CalendarClock, requiresPlan: true },
   { id: 'budget', label: 'Budget Planner', icon: Wallet, requiresPlan: true },
   { id: 'checklist', label: 'Smart Checklist', icon: CheckSquare, requiresPlan: true },
+  { id: 'local-vendors', label: 'Local Partners', icon: MapPin, requiresPlan: true },
   { id: 'audit', label: 'Audit & Safety', icon: ShieldCheck, requiresPlan: true },
   { id: 'crisis-lab', label: 'Crisis Simulator', icon: Flame, requiresPlan: true },
   { id: 'final-plan', label: 'Final Event Plan', icon: FileText, requiresPlan: true },
