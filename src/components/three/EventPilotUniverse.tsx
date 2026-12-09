@@ -1,6 +1,13 @@
 import React, { useRef, useMemo, useState, useEffect, Component } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, OrbitControls, ContactShadows, Html } from '@react-three/drei';
+import {
+  Float,
+  OrbitControls,
+  ContactShadows,
+  Html,
+  RoundedBox,
+  Environment,
+} from '@react-three/drei';
 import * as THREE from 'three';
 import type { AgentCardStatus, WorkflowStage } from '../../types';
 
@@ -42,10 +49,36 @@ function isWebGLAvailable(): boolean {
   }
 }
 
-const POS_MASTERMIND = new THREE.Vector3(0, 1.85, -2.55);
-const POS_WORKHORSE = new THREE.Vector3(-2.85, 1.15, 0.75);
-const POS_AUDITOR = new THREE.Vector3(2.85, 1.15, 0.75);
+const POS_MASTERMIND = new THREE.Vector3(0, 1.95, -2.55);
+const POS_WORKHORSE = new THREE.Vector3(-2.9, 1.2, 0.7);
+const POS_AUDITOR = new THREE.Vector3(2.9, 1.2, 0.7);
 const POS_VENUE = new THREE.Vector3(0, 0.25, 0);
+
+// Create smooth 5-point star shape for the stage centerpiece
+function createStarShape(outerR = 0.22, innerR = 0.1, points = 5): THREE.Shape {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / points - Math.PI / 2;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+  return shape;
+}
+
+// Create smooth shield shape for Devil's Advocate
+function createShieldShape(): THREE.Shape {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0.12);
+  s.lineTo(0.1, 0.08);
+  s.quadraticCurveTo(0.1, -0.06, 0, -0.13);
+  s.quadraticCurveTo(-0.1, -0.06, -0.1, 0.08);
+  s.closePath();
+  return s;
+}
 
 function TravelingParticle({
   from,
@@ -97,7 +130,7 @@ function ConnectionArc({
     const mid = new THREE.Vector3().addVectors(from, to).multiplyScalar(0.5);
     mid.y += 0.7;
     const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
-    return new THREE.TubeGeometry(curve, 24, active ? 0.024 : 0.012, 8, false);
+    return new THREE.TubeGeometry(curve, 28, active ? 0.024 : 0.012, 10, false);
   }, [from, to, active]);
 
   return (
@@ -105,54 +138,65 @@ function ConnectionArc({
       <meshStandardMaterial
         color={active ? color : '#E8D8E1'}
         emissive={active ? color : '#000000'}
-        emissiveIntensity={active ? 0.5 : 0}
+        emissiveIntensity={active ? 0.55 : 0}
         transparent
-        opacity={active ? 0.92 : 0.35}
+        opacity={active ? 0.92 : 0.38}
       />
     </mesh>
   );
 }
 
-function DetailedChair({ position }: { position: [number, number, number] }) {
+function SmoothChair({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
-      {/* Seat */}
-      <mesh castShadow position={[0, 0.06, 0]}>
-        <boxGeometry args={[0.14, 0.03, 0.14]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.35} />
-      </mesh>
-      {/* Backrest */}
-      <mesh castShadow position={[0, 0.13, 0.055]}>
-        <boxGeometry args={[0.14, 0.12, 0.025]} />
-        <meshStandardMaterial color="#FCE4ED" roughness={0.4} />
-      </mesh>
+      <RoundedBox args={[0.14, 0.032, 0.14]} radius={0.014} smoothness={4} castShadow position={[0, 0.06, 0]}>
+        <meshPhysicalMaterial color="#FFFFFF" roughness={0.2} clearcoat={0.8} />
+      </RoundedBox>
+      <RoundedBox args={[0.14, 0.13, 0.028]} radius={0.012} smoothness={4} castShadow position={[0, 0.13, 0.055]}>
+        <meshPhysicalMaterial color="#FCE4ED" roughness={0.25} clearcoat={0.7} />
+      </RoundedBox>
     </group>
   );
 }
 
-function BanquetTable({ position }: { position: [number, number, number] }) {
+function DrapedBanquetTable({ position }: { position: [number, number, number] }) {
+  const drapeGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0, 0.22),
+      new THREE.Vector2(0.24, 0.22),
+      new THREE.Vector2(0.25, 0.14),
+      new THREE.Vector2(0.29, 0.02),
+      new THREE.Vector2(0.27, 0),
+      new THREE.Vector2(0, 0),
+    ];
+    return new THREE.LatheGeometry(pts, 28);
+  }, []);
+
   return (
     <group position={position}>
-      {/* Tablecloth Cylinder */}
-      <mesh castShadow receiveShadow position={[0, 0.11, 0]}>
-        <cylinderGeometry args={[0.24, 0.27, 0.22, 20]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.4} />
+      <mesh geometry={drapeGeo} castShadow receiveShadow>
+        <meshPhysicalMaterial color="#FFFFFF" roughness={0.32} clearcoat={0.5} />
       </mesh>
-      {/* Floral Centerpiece */}
+      {/* Floral Vase & Blooms */}
       <mesh position={[0, 0.25, 0]}>
-        <sphereGeometry args={[0.075, 12, 12]} />
-        <meshStandardMaterial color="#E66A9D" emissive="#D85B91" emissiveIntensity={0.2} />
+        <sphereGeometry args={[0.075, 16, 16]} />
+        <meshStandardMaterial color="#E66A9D" emissive="#D85B91" emissiveIntensity={0.22} roughness={0.4} />
       </mesh>
-      {/* Mini Chairs around table */}
+      <mesh position={[0.04, 0.27, 0.03]}>
+        <sphereGeometry args={[0.045, 12, 12]} />
+        <meshStandardMaterial color="#EEE7FA" roughness={0.4} />
+      </mesh>
       {[0, 1.57, 3.14, 4.71].map((angle, i) => (
-        <mesh
+        <RoundedBox
           key={i}
+          args={[0.1, 0.12, 0.1]}
+          radius={0.025}
+          smoothness={3}
           castShadow
-          position={[Math.cos(angle) * 0.33, 0.07, Math.sin(angle) * 0.33]}
+          position={[Math.cos(angle) * 0.34, 0.07, Math.sin(angle) * 0.34]}
         >
-          <boxGeometry args={[0.1, 0.12, 0.1]} />
-          <meshStandardMaterial color="#EEE7FA" roughness={0.4} />
-        </mesh>
+          <meshPhysicalMaterial color="#EEE7FA" roughness={0.25} clearcoat={0.6} />
+        </RoundedBox>
       ))}
     </group>
   );
@@ -168,16 +212,20 @@ function BlossomTree({
   return (
     <group position={position}>
       <mesh castShadow position={[0, 0.16, 0]}>
-        <cylinderGeometry args={[0.03, 0.045, 0.32, 8]} />
-        <meshStandardMaterial color="#8C6D62" roughness={0.8} />
+        <cylinderGeometry args={[0.028, 0.045, 0.32, 12]} />
+        <meshStandardMaterial color="#8C6D62" roughness={0.75} />
       </mesh>
-      <mesh castShadow position={[0, 0.38, 0]}>
-        <sphereGeometry args={[0.2, 14, 14]} />
-        <meshStandardMaterial color={leafColor} roughness={0.6} />
+      <mesh castShadow position={[0, 0.39, 0]}>
+        <sphereGeometry args={[0.2, 18, 18]} />
+        <meshStandardMaterial color={leafColor} roughness={0.55} />
       </mesh>
       <mesh castShadow position={[0.1, 0.32, 0.06]}>
-        <sphereGeometry args={[0.13, 12, 12]} />
-        <meshStandardMaterial color={leafColor} roughness={0.6} />
+        <sphereGeometry args={[0.13, 14, 14]} />
+        <meshStandardMaterial color={leafColor} roughness={0.55} />
+      </mesh>
+      <mesh castShadow position={[-0.09, 0.33, -0.05]}>
+        <sphereGeometry args={[0.12, 14, 14]} />
+        <meshStandardMaterial color={leafColor} roughness={0.55} />
       </mesh>
     </group>
   );
@@ -192,6 +240,19 @@ function DetailedEventVenue({
 }) {
   const scanRingRef = useRef<THREE.Mesh>(null);
   const starRef = useRef<THREE.Mesh>(null);
+
+  const starGeo = useMemo(() => {
+    const shape = createStarShape(0.22, 0.095, 5);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.05,
+      bevelEnabled: true,
+      bevelThickness: 0.02,
+      bevelSize: 0.015,
+      bevelSegments: 3,
+    });
+    geo.center();
+    return geo;
+  }, []);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -218,101 +279,95 @@ function DetailedEventVenue({
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Multi-tiered Circular White & Blush Pedestal Base */}
+      {/* Glossy 3-Tiered Circular Pedestal */}
       <mesh receiveShadow position={[0, -0.18, 0]}>
-        <cylinderGeometry args={[2.55, 2.65, 0.14, 64]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.25} metalness={0.08} />
+        <cylinderGeometry args={[2.55, 2.65, 0.14, 72]} />
+        <meshPhysicalMaterial color="#FFFFFF" roughness={0.18} clearcoat={0.95} clearcoatRoughness={0.1} />
       </mesh>
       <mesh position={[0, -0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[2.42, 2.55, 64]} />
-        <meshStandardMaterial color="#F7D8E6" emissive="#E66A9D" emissiveIntensity={0.25} />
+        <ringGeometry args={[2.42, 2.55, 72]} />
+        <meshStandardMaterial color="#F7D8E6" emissive="#E66A9D" emissiveIntensity={0.35} />
       </mesh>
 
       <mesh receiveShadow position={[0, -0.05, 0]}>
-        <cylinderGeometry args={[2.3, 2.38, 0.14, 64]} />
-        <meshStandardMaterial color="#FFF8FA" roughness={0.28} metalness={0.05} />
+        <cylinderGeometry args={[2.3, 2.38, 0.14, 72]} />
+        <meshPhysicalMaterial color="#FFF8FA" roughness={0.2} clearcoat={0.9} />
       </mesh>
       <mesh receiveShadow position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[2.08, 2.14, 0.1, 64]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.3} />
+        <cylinderGeometry args={[2.08, 2.14, 0.1, 72]} />
+        <meshPhysicalMaterial color="#FFFFFF" roughness={0.22} clearcoat={0.85} />
       </mesh>
 
-      {/* Grand Stage at Back */}
-      <mesh castShadow receiveShadow position={[0, 0.18, -0.92]}>
-        <boxGeometry args={[1.9, 0.16, 0.85]} />
-        <meshStandardMaterial color="#FFF0F5" roughness={0.35} />
-      </mesh>
-      <mesh castShadow receiveShadow position={[0, 0.11, -0.45]}>
-        <boxGeometry args={[1.65, 0.06, 0.22]} />
-        <meshStandardMaterial color="#FCE4ED" roughness={0.35} />
-      </mesh>
+      {/* Rounded Grand Stage */}
+      <RoundedBox args={[1.95, 0.16, 0.88]} radius={0.05} smoothness={4} castShadow receiveShadow position={[0, 0.18, -0.92]}>
+        <meshPhysicalMaterial color="#FFF0F5" roughness={0.22} clearcoat={0.8} />
+      </RoundedBox>
+      <RoundedBox args={[1.68, 0.06, 0.24]} radius={0.025} smoothness={4} castShadow receiveShadow position={[0, 0.11, -0.45]}>
+        <meshPhysicalMaterial color="#FCE4ED" roughness={0.22} clearcoat={0.8} />
+      </RoundedBox>
 
-      {/* Stage Backdrop Arch & Glowing Star */}
+      {/* Stage Backdrop Arch */}
       <mesh castShadow position={[0, 0.72, -1.25]}>
-        <torusGeometry args={[0.74, 0.075, 16, 40, Math.PI]} />
-        <meshStandardMaterial color="#D85B91" emissive="#E66A9D" emissiveIntensity={0.25} roughness={0.25} />
+        <torusGeometry args={[0.74, 0.075, 20, 48, Math.PI]} />
+        <meshPhysicalMaterial color="#D85B91" emissive="#E66A9D" emissiveIntensity={0.28} roughness={0.18} clearcoat={0.9} />
       </mesh>
       <mesh castShadow position={[0, 0.68, -1.18]}>
-        <torusGeometry args={[0.56, 0.05, 16, 36, Math.PI]} />
-        <meshStandardMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.25} roughness={0.25} />
+        <torusGeometry args={[0.56, 0.05, 16, 40, Math.PI]} />
+        <meshPhysicalMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.28} roughness={0.18} clearcoat={0.9} />
       </mesh>
 
       {/* Overhead Lighting Truss */}
-      <mesh position={[0, 1.32, -1.05]}>
-        <boxGeometry args={[2.1, 0.05, 0.05]} />
-        <meshStandardMaterial color="#756B78" metalness={0.6} roughness={0.3} />
-      </mesh>
+      <RoundedBox args={[2.1, 0.05, 0.05]} radius={0.015} position={[0, 1.32, -1.05]}>
+        <meshStandardMaterial color="#756B78" metalness={0.7} roughness={0.25} />
+      </RoundedBox>
       {[-0.95, 0.95].map((x, idx) => (
         <mesh key={idx} position={[x, 0.72, -1.05]}>
-          <cylinderGeometry args={[0.03, 0.03, 1.2, 8]} />
-          <meshStandardMaterial color="#756B78" metalness={0.6} roughness={0.3} />
+          <cylinderGeometry args={[0.03, 0.03, 1.2, 12]} />
+          <meshStandardMaterial color="#756B78" metalness={0.7} roughness={0.25} />
         </mesh>
       ))}
       {[-0.6, -0.2, 0.2, 0.6].map((x, idx) => (
         <mesh key={idx} position={[x, 1.25, -1.02]}>
-          <sphereGeometry args={[0.05, 12, 12]} />
-          <meshStandardMaterial color="#FFF5DF" emissive="#F5B971" emissiveIntensity={1.2} />
+          <sphereGeometry args={[0.05, 16, 16]} />
+          <meshStandardMaterial color="#FFF5DF" emissive="#F5B971" emissiveIntensity={1.3} />
         </mesh>
       ))}
 
-      {/* Central Glowing Star Emblem */}
-      <mesh ref={starRef} position={[0, 0.64, -1.15]}>
-        <octahedronGeometry args={[0.18, 0]} />
-        <meshStandardMaterial color="#FFFFFF" emissive="#E66A9D" emissiveIntensity={0.9} />
+      {/* Real 5-Pointed Glowing Star */}
+      <mesh ref={starRef} geometry={starGeo} position={[0, 0.66, -1.14]}>
+        <meshStandardMaterial color="#FFFFFF" emissive="#E66A9D" emissiveIntensity={1.1} roughness={0.15} />
       </mesh>
 
       {/* Speaker Stacks */}
       {[-0.82, 0.82].map((x, idx) => (
-        <mesh key={idx} castShadow position={[x, 0.38, -0.78]}>
-          <boxGeometry args={[0.18, 0.34, 0.18]} />
-          <meshStandardMaterial color="#342B3A" roughness={0.4} />
-        </mesh>
+        <RoundedBox key={idx} args={[0.18, 0.34, 0.18]} radius={0.03} smoothness={4} castShadow position={[x, 0.38, -0.78]}>
+          <meshPhysicalMaterial color="#342B3A" roughness={0.25} clearcoat={0.6} />
+        </RoundedBox>
       ))}
 
       {/* Pink Carpet Aisle */}
-      <mesh receiveShadow position={[0, 0.115, 0.45]}>
-        <boxGeometry args={[0.38, 0.015, 1.65]} />
+      <RoundedBox args={[0.38, 0.018, 1.65]} radius={0.008} receiveShadow position={[0, 0.115, 0.45]}>
         <meshStandardMaterial color="#E66A9D" roughness={0.45} />
-      </mesh>
+      </RoundedBox>
 
-      {/* Detailed Seating Rows */}
+      {/* Smooth Chairs */}
       {chairPositions.map((pos, idx) => (
-        <DetailedChair key={idx} position={pos} />
+        <SmoothChair key={idx} position={pos} />
       ))}
 
-      {/* Banquet Tables on Flanks */}
-      <BanquetTable position={[-1.42, 0.1, 0.55]} />
-      <BanquetTable position={[1.42, 0.1, 0.55]} />
+      {/* Draped Banquet Tables */}
+      <DrapedBanquetTable position={[-1.42, 0.1, 0.55]} />
+      <DrapedBanquetTable position={[1.42, 0.1, 0.55]} />
 
       {/* Side Decorative Floral Arches */}
       {[-1.55, 1.55].map((x, idx) => (
         <mesh key={idx} position={[x, 0.36, -0.15]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.32, 0.035, 12, 24, Math.PI]} />
-          <meshStandardMaterial color="#D85B91" emissive="#FCE4ED" emissiveIntensity={0.3} />
+          <torusGeometry args={[0.32, 0.035, 14, 28, Math.PI]} />
+          <meshPhysicalMaterial color="#D85B91" emissive="#FCE4ED" emissiveIntensity={0.3} clearcoat={0.8} />
         </mesh>
       ))}
 
-      {/* Blossom Trees & Planters */}
+      {/* Blossom Trees */}
       <BlossomTree position={[-1.38, 0.1, -0.65]} leafColor="#F7B2CE" />
       <BlossomTree position={[1.38, 0.1, -0.65]} leafColor="#D9CCF2" />
       <BlossomTree position={[-1.68, 0.1, 0.05]} leafColor="#BCE3C5" />
@@ -321,7 +376,7 @@ function DetailedEventVenue({
       {/* Auditing Scanning Ring */}
       {isAuditing && (
         <mesh ref={scanRingRef} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.18, 0.03, 12, 64]} />
+          <torusGeometry args={[2.18, 0.03, 16, 72]} />
           <meshStandardMaterial color="#E89B6D" emissive="#AD761D" emissiveIntensity={1.2} />
         </mesh>
       )}
@@ -329,7 +384,7 @@ function DetailedEventVenue({
       {/* Final Validation Emerald Ring */}
       {isValidated && (
         <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.35, 0.04, 16, 64]} />
+          <torusGeometry args={[2.35, 0.04, 16, 72]} />
           <meshStandardMaterial color="#218653" emissive="#218653" emissiveIntensity={0.95} />
         </mesh>
       )}
@@ -349,7 +404,7 @@ function DetailedEventVenue({
   );
 }
 
-function DetailedAgentCompanion({
+function SculptedAgentCompanion({
   position,
   name,
   role,
@@ -376,6 +431,31 @@ function DetailedAgentCompanion({
   const ringRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
+  // Smooth LatheGeometry rounded torso (vinyl-toy silhouette)
+  const torsoGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0, -0.34),
+      new THREE.Vector2(0.14, -0.34),
+      new THREE.Vector2(0.24, -0.22),
+      new THREE.Vector2(0.26, -0.05),
+      new THREE.Vector2(0.18, 0.04),
+      new THREE.Vector2(0, 0.04),
+    ];
+    return new THREE.LatheGeometry(pts, 32);
+  }, []);
+
+  const shieldGeo = useMemo(() => {
+    const geo = new THREE.ExtrudeGeometry(createShieldShape(), {
+      depth: 0.03,
+      bevelEnabled: true,
+      bevelThickness: 0.01,
+      bevelSize: 0.01,
+      bevelSegments: 2,
+    });
+    geo.center();
+    return geo;
+  }, []);
+
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (bodyRef.current) {
@@ -388,7 +468,7 @@ function DetailedAgentCompanion({
     }
   });
 
-  const glow = active || validated ? 0.6 : hovered ? 0.35 : 0.15;
+  const glow = active || validated ? 0.6 : hovered ? 0.35 : 0.18;
 
   return (
     <Float speed={active ? 2.6 : 1.5} rotationIntensity={0.1} floatIntensity={0.28}>
@@ -404,87 +484,89 @@ function DetailedAgentCompanion({
         }}
       >
         <group ref={bodyRef}>
-          {/* Smooth White Rounded Body */}
-          <mesh castShadow position={[0, -0.18, 0]}>
-            <cylinderGeometry args={[0.25, 0.2, 0.36, 24]} />
-            <meshStandardMaterial color="#FFFFFF" roughness={0.25} metalness={0.05} />
+          {/* Sculpted Glossy White Torso */}
+          <mesh geometry={torsoGeo} castShadow>
+            <meshPhysicalMaterial color="#FFFFFF" roughness={0.16} clearcoat={1} clearcoatRoughness={0.1} />
           </mesh>
 
-          {/* Smooth White Rounded Head */}
-          <mesh castShadow position={[0, 0.18, 0]}>
-            <sphereGeometry args={[0.3, 24, 24]} />
-            <meshStandardMaterial color="#FFFFFF" roughness={0.22} metalness={0.05} />
+          {/* Smooth Capsule Arms */}
+          {[-0.28, 0.28].map((x, idx) => (
+            <mesh
+              key={idx}
+              castShadow
+              position={[x, -0.14, 0.05]}
+              rotation={[0.3, 0, idx === 0 ? 0.35 : -0.35]}
+            >
+              <capsuleGeometry args={[0.055, 0.14, 8, 16]} />
+              <meshPhysicalMaterial color="#FFFFFF" roughness={0.16} clearcoat={1} />
+            </mesh>
+          ))}
+
+          {/* Sculpted White Rounded Head */}
+          <mesh castShadow position={[0, 0.24, 0]}>
+            <sphereGeometry args={[0.31, 32, 32]} />
+            <meshPhysicalMaterial color="#FFFFFF" roughness={0.15} clearcoat={1} clearcoatRoughness={0.08} />
           </mesh>
 
-          {/* Glossy Dark Visor */}
-          <mesh position={[0, 0.18, 0.21]}>
-            <boxGeometry args={[0.36, 0.22, 0.14]} />
-            <meshStandardMaterial color="#251F2D" roughness={0.15} metalness={0.3} />
-          </mesh>
+          {/* Rounded Glossy Dark Visor */}
+          <RoundedBox args={[0.38, 0.22, 0.15]} radius={0.075} smoothness={5} position={[0, 0.24, 0.21]}>
+            <meshPhysicalMaterial color="#211A2B" roughness={0.1} metalness={0.25} clearcoat={1} />
+          </RoundedBox>
 
           {/* Happy Glowing Eyes */}
-          {[-0.08, 0.08].map((x, idx) => (
-            <mesh key={idx} position={[x, 0.19, 0.285]}>
-              <sphereGeometry args={[0.032, 12, 12]} />
-              <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.6} />
+          {[-0.085, 0.085].map((x, idx) => (
+            <mesh key={idx} position={[x, 0.25, 0.29]}>
+              <sphereGeometry args={[0.032, 16, 16]} />
+              <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.7} />
             </mesh>
           ))}
 
           {/* Colored Earpieces */}
-          {[-0.3, 0.3].map((x, idx) => (
-            <mesh key={idx} position={[x, 0.18, 0]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.09, 0.09, 0.07, 16]} />
-              <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={glow} />
+          {[-0.31, 0.31].map((x, idx) => (
+            <mesh key={idx} position={[x, 0.24, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.09, 0.09, 0.065, 24]} />
+              <meshPhysicalMaterial color={accentColor} emissive={accentColor} emissiveIntensity={glow} clearcoat={0.8} />
             </mesh>
           ))}
 
-          {/* Unique Agent Accessory */}
+          {/* Agent-Specific Sculpted Accessories */}
           {variant === 'mastermind' && (
             <>
-              {/* Mini Crown */}
-              <mesh position={[0, 0.51, 0]}>
-                <coneGeometry args={[0.12, 0.16, 5]} />
-                <meshStandardMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.45} />
+              <mesh position={[0, 0.58, 0]}>
+                <coneGeometry args={[0.11, 0.15, 5]} />
+                <meshPhysicalMaterial color="#9274C9" emissive="#B77BE8" emissiveIntensity={0.45} clearcoat={0.9} />
               </mesh>
-              {/* Floating Schedule Tablet */}
-              <mesh position={[0.42, 0.02, 0.2]} rotation={[0, -0.3, 0]}>
-                <boxGeometry args={[0.28, 0.22, 0.03]} />
-                <meshStandardMaterial color={tintColor} emissive={accentColor} emissiveIntensity={0.35} transparent opacity={0.9} />
-              </mesh>
+              <RoundedBox args={[0.3, 0.22, 0.028]} radius={0.02} position={[0.42, 0.04, 0.2]} rotation={[0, -0.32, 0]}>
+                <meshPhysicalMaterial color={tintColor} emissive={accentColor} emissiveIntensity={0.35} transparent opacity={0.88} clearcoat={1} />
+              </RoundedBox>
             </>
           )}
 
           {variant === 'workhorse' && (
             <>
-              {/* Chest Emblem */}
-              <mesh position={[0, -0.15, 0.23]} rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.08, 0.025, 8, 16]} />
-                <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.5} />
+              <mesh position={[0, -0.14, 0.25]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.075, 0.025, 10, 20]} />
+                <meshPhysicalMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.55} clearcoat={0.8} />
               </mesh>
-              {/* Floating Budget Chart Tablet */}
-              <mesh position={[0.42, 0.02, 0.2]} rotation={[0, -0.3, 0]}>
-                <boxGeometry args={[0.28, 0.22, 0.03]} />
-                <meshStandardMaterial color={tintColor} emissive={accentColor} emissiveIntensity={0.35} transparent opacity={0.9} />
-              </mesh>
+              <RoundedBox args={[0.3, 0.22, 0.028]} radius={0.02} position={[0.42, 0.04, 0.2]} rotation={[0, -0.32, 0]}>
+                <meshPhysicalMaterial color={tintColor} emissive={accentColor} emissiveIntensity={0.35} transparent opacity={0.88} clearcoat={1} />
+              </RoundedBox>
             </>
           )}
 
           {variant === 'auditor' && (
             <>
-              {/* Chest Shield */}
-              <mesh position={[0, -0.15, 0.23]}>
-                <cylinderGeometry args={[0.09, 0.05, 0.12, 6]} />
-                <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.5} />
+              <mesh geometry={shieldGeo} position={[0, -0.14, 0.25]}>
+                <meshPhysicalMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.55} clearcoat={0.8} />
               </mesh>
-              {/* Floating Magnifying Glass */}
-              <group position={[-0.4, 0.08, 0.2]} rotation={[0, 0.3, 0.3]}>
+              <group position={[-0.4, 0.1, 0.2]} rotation={[0, 0.3, 0.3]}>
                 <mesh>
-                  <torusGeometry args={[0.1, 0.022, 12, 24]} />
-                  <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.6} />
+                  <torusGeometry args={[0.1, 0.022, 14, 28]} />
+                  <meshPhysicalMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.6} clearcoat={0.9} />
                 </mesh>
                 <mesh position={[0, -0.16, 0]}>
-                  <cylinderGeometry args={[0.018, 0.018, 0.16, 8]} />
-                  <meshStandardMaterial color="#756B78" />
+                  <capsuleGeometry args={[0.018, 0.13, 6, 12]} />
+                  <meshStandardMaterial color="#756B78" roughness={0.3} />
                 </mesh>
               </group>
             </>
@@ -493,16 +575,16 @@ function DetailedAgentCompanion({
 
         {/* Orbiting Ring */}
         <mesh ref={ringRef} rotation={[Math.PI / 2.6, 0, 0]}>
-          <torusGeometry args={[0.52, 0.022, 12, 40]} />
+          <torusGeometry args={[0.52, 0.022, 14, 48]} />
           <meshStandardMaterial
             color={accentColor}
             emissive={accentColor}
-            emissiveIntensity={active ? 0.9 : 0.25}
+            emissiveIntensity={active ? 0.9 : 0.28}
           />
         </mesh>
 
         {/* Floating Speech & Role Pill */}
-        <Html position={[0, 0.85, 0]} center distanceFactor={8}>
+        <Html position={[0, 0.92, 0]} center distanceFactor={8}>
           <div className="pointer-events-none w-44 rounded-2xl border border-[#F0E3EA] bg-white/95 p-2 text-center shadow-md">
             <div className="text-[11px] font-bold text-[#342B3A]">{name}</div>
             <div className="text-[9px] font-semibold" style={{ color: accentColor }}>
@@ -539,28 +621,33 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
   return (
     <>
       <color attach="background" args={['#FFF8FA']} />
-      <ambientLight intensity={1.0} />
-      <hemisphereLight args={['#FFFFFF', '#FCE4ED', 0.85]} />
+      <Environment preset="studio" environmentIntensity={0.65} />
+      <ambientLight intensity={0.7} />
+      <hemisphereLight args={['#FFFFFF', '#FCE4ED', 0.75]} />
       <directionalLight
         castShadow
         position={[5, 8, 5]}
-        intensity={1.2}
+        intensity={1.15}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[-3.5, 3.5, 2]} intensity={0.55} color="#EEE7FA" />
-      <pointLight position={[3.5, 3.5, 2]} intensity={0.55} color="#FCE4ED" />
 
       <DetailedEventVenue isAuditing={isAuditorActive} isValidated={isValidated} />
 
       {/* Outer Translucent Orbital Ring */}
-      <mesh position={[0, 0.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[2.95, 0.018, 12, 72]} />
-        <meshStandardMaterial color="#E8DCFA" emissive="#E66A9D" emissiveIntensity={0.2} transparent opacity={0.7} />
+      <mesh position={[0, 0.88, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[2.95, 0.018, 16, 80]} />
+        <meshPhysicalMaterial
+          color="#E8DCFA"
+          emissive="#E66A9D"
+          emissiveIntensity={0.22}
+          transparent
+          opacity={0.72}
+          clearcoat={1}
+        />
       </mesh>
 
-      {/* Mastermind (Top Center) */}
-      <DetailedAgentCompanion
+      <SculptedAgentCompanion
         position={POS_MASTERMIND}
         name="Mastermind"
         role="Your Event Strategist"
@@ -573,8 +660,7 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
         onHover={onHoverAgent}
       />
 
-      {/* Workhorse (Left) */}
-      <DetailedAgentCompanion
+      <SculptedAgentCompanion
         position={POS_WORKHORSE}
         name="Workhorse"
         role="Your Execution Manager"
@@ -587,8 +673,7 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
         onHover={onHoverAgent}
       />
 
-      {/* Devil's Advocate (Right) */}
-      <DetailedAgentCompanion
+      <SculptedAgentCompanion
         position={POS_AUDITOR}
         name="Devil's Advocate"
         role="Your Quality Checker"
@@ -601,7 +686,6 @@ function UniverseScene(props: EventPilotUniverseProps & { onHoverAgent: (name: s
         onHover={onHoverAgent}
       />
 
-      {/* Animated Connection Arcs & Traveling Particles */}
       <ConnectionArc from={POS_MASTERMIND} to={POS_VENUE} color="#9274C9" active={isMastermindActive} />
       <TravelingParticle from={POS_MASTERMIND} to={POS_VENUE} color="#9274C9" active={isMastermindActive} />
 
