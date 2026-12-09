@@ -254,29 +254,32 @@ Once you complete the **6-Step Guided Client Consultation** (Event Basics → Re
 
 # 6. System Architecture
 
-```text
-                    CLIENT (React + Vite + Tailwind + Three.js + Leaflet)
-                      |
-                      v
-         /api/plan/stream (SSE)  ·  /api/vendors/search  ·  /api/locations/suggest
-                      |
-                      v
-      BACKEND (Express server.mjs / Vercel Serverless api/*.ts)
-                      |
-          +-----------+-----------+
-          |           |           |
-          v           v           v
-      MASTERMIND   WORKHORSE   DEVIL'S ADVOCATE  (Google Gemini API + 503 Retry/Fallback)
-          |           |           |
-          +-----------+-----------+
-                      |
-                      v
-        DETERMINISTIC VALIDATION ENGINE (Budget · Date · Schedule · Dependencies · Checklist)
-                      |
-             +--------+--------+
-             |                 |
-             v                 v
-         VALIDATED      CORRECTION LOOP (Max 2 Rounds)
+EventPilot AI uses a sequential multi-agent architecture with real-time Server-Sent Events (SSE) streaming, deterministic TypeScript validation, and live OpenStreetMap + Gemini integrations:
+
+```mermaid
+flowchart TD
+    U["User / Client Browser"] --> UI["React 19 + Tailwind + Three.js + Leaflet"]
+    UI --> WIZ["6-Step Guided Consultation Wizard"]
+    WIZ -->|"POST /api/consultation/estimate"| CAL["Gemini Budget Calibration"]
+    WIZ -->|"POST /api/plan/stream (SSE)"| API["Backend API (Express / Vercel Serverless)"]
+
+    API --> DATE["Date-Aware Engine (Normal / Accelerated / Rapid)"]
+    DATE --> MM["Agent 1: Mastermind (Chief Event Strategist)"]
+    MM --> WH["Agent 2: Workhorse (Execution & INR Budget)"]
+    WH --> DA["Agent 3: Devil's Advocate (Independent Auditor)"]
+
+    MM & WH & DA <-->|"503 Retry & Model Fallback"| GEM["Google Gemini API"]
+
+    DA --> VAL["Deterministic Validation Engine (Budget, Date, Schedule, DAG, Checklist)"]
+    VAL -->|"Issues Found (Max 2 Rounds)"| CORR["Targeted Correction Directive"]
+    CORR -->|"Re-plan Affected Section"| MM
+    CORR -->|"Re-allocate Budget"| WH
+
+    VAL -->|"All Checks Passed"| FINAL["Validated Event Plan + 8 Workspace Views"]
+    FINAL --> LOC["EventPilot Local (OpenStreetMap + Leaflet Map)"]
+    LOC -->|"GET /api/locations/suggest & POST /api/vendors/search"| OSM["OpenStreetMap Nominatim & Overpass"]
+    LOC -->|"Select Partner & Re-Audit"| DA
+    FINAL --> CRISIS["Crisis Simulator (20% Budget Cut / Rain / +20% Guests)"]
 ```
 
 ---
