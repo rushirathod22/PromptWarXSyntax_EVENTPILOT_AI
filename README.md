@@ -1,78 +1,341 @@
-# EventPilot AI
+# EventPilot AI 🎉
+### Three Agents. One Verified Event Plan.
 
-**Three Agents. One Verified Event Plan.**
+<p align="center">
+  <strong>An AI-powered event planning platform built with multi-agent collaboration, structured prompting, deterministic budget validation, 3D visualization, and real-world local vendor discovery.</strong>
+</p>
 
-Built for **PromptWars x Syntax Squad** (Official Problem: *The Agent Trio — AI Event Planner*).
+<p align="center">
+  <img src="https://img.shields.io/badge/PromptWars-2026-0EA5E9?style=for-the-badge" alt="PromptWars">
+  <img src="https://img.shields.io/badge/AI-Multi--Agent-6366F1?style=for-the-badge" alt="Multi Agent AI">
+  <img src="https://img.shields.io/badge/Build-Vibe%20Coding-0284C7?style=for-the-badge" alt="Vibe Coding">
+  <img src="https://img.shields.io/badge/Tests-13%20Passing-218653?style=for-the-badge" alt="Tests Passing">
+</p>
 
-## Problem Statement
-Event planning requires simultaneous coordination of schedules, budgets, dependencies, and safety contingencies. A single AI prompt often hallucinates budgets, creates overlapping sessions, or misses critical tasks.
+**Event:** PROMPTWARS × SYNTAX SQUAD  
+**Organizer:** Hack2Skill  
+**Collaboration:** Syntax Squad  
+**Category:** On-Spot Vibe Coding  
+**Participation:** Individual / Solo  
+**Developer:** Rushikesh Rathod
 
-## Product Overview & Core Innovation
-EventPilot AI transforms **4 basic inputs** (Event Type, Event Date, Total Budget in INR, Number of Guests) into a complete, audited execution plan using **three collaborating AI agents** and a **Reality-Check Negotiation Engine**:
+---
 
-1. **Mastermind** (*Chief Event Strategist*) — Breaks the event into preparation tasks, dependencies, milestones, and a chronological event-day schedule.
-2. **Workhorse** (*Event Execution Manager*) — Allocates the INR budget across relevant categories, scales resources to guest count, and builds a 3-phase checklist.
-3. **Devil's Advocate** (*Independent Event Auditor*) — Reviews both outputs alongside our deterministic TypeScript validation engine, rejects overruns or conflicts, and forces targeted revisions (up to 2 correction rounds).
+## 🔗 Project Links
 
-### Key Features
-- **Agent Command Center**: Real-time 3-column workspace with animated agent cards, handoff signals, and live activity feed.
-- **Date-Aware Planning Engine**: Automatically adapts between *Normal*, *Accelerated*, and *Rapid-Execution* modes based on days remaining.
-- **Deterministic Validation Gate**: Independently verifies INR arithmetic, budget ceilings, date ordering, schedule overlaps, and DAG dependencies.
-- **EventPilot Crisis Lab**: Stress-tests the verified plan against a **20% Budget Cut**, **Unexpected Rain Disruption**, or **20% Guest Surge** without overwriting the original plan.
-- **Vendor & Team Brief Generator**: Generates WhatsApp-ready and Email-ready quotation/assignment drafts for checklist items.
-- **Inspectable Prompt Docs**: Built-in modal for judges to inspect all agent system prompts and JSON schemas.
+| Resource | Link |
+|---|---|
+| Live Application | `[ADD YOUR DEPLOYED VERCEL URL]` |
+| GitHub Repository | https://github.com/rushirathod22/PromptWarXSyntax_EVENTPILOT_AI |
+| Prompt Documentation | [prompts/](prompts/) (also inspectable via **Prompt Docs** in-app) |
+| Architecture & Validation Docs | [docs/architecture.md](docs/architecture.md) · [docs/validation.md](docs/validation.md) |
+| LinkedIn Project Post | `[ADD YOUR LINKEDIN POST]` |
 
-## Technology Stack
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts, Lucide Icons
-- **Backend / API Proxy**: Express (`server/index.mjs`) + Vercel Serverless (`api/agent.ts`) calling Google Gemini API
-- **Testing**: Vitest (`src/validation/__tests__/validation.test.ts`)
+> Replace `[ADD YOUR DEPLOYED VERCEL URL]` and `[ADD YOUR LINKEDIN POST]` with your public links before submitting.
 
-## Setup Instructions
+---
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/rushirathod22/PromptWarXSyntax.git
-   cd PromptWarXSyntax
-   ```
+# 1. Project Overview
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+EventPilot AI is an intelligent event planning platform that transforms client event requirements into structured, independently audited execution plans through the collaboration of three specialized AI agents.
 
-3. **Configure environment variables**
-   Copy `.env.example` to `.env` and add your server-side Google Gemini API key:
-   ```bash
-   cp .env.example .env
-   ```
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-3.5-flash-lite
-   PORT=3001
-   ```
-   *(If `GEMINI_API_KEY` is not set, the app provides an explicitly labelled **Demo Mode (Simulated)** so you can still test the full Reality-Check Negotiation Engine.)*
+Traditional event planning involves multiple interconnected decisions:
 
-4. **Run locally**
-   ```bash
-   npm run dev
-   ```
-   Opens Vite frontend (proxying `/api` to `http://localhost:3001`).
+- Selecting an appropriate venue near the event location.
+- Planning preparation timelines and event-day schedules.
+- Managing strict INR budgets without hidden overruns.
+- Estimating catering, decoration, AV, and safety expenses.
+- Coordinating resources and actionable checklists.
+- Identifying operational risks before execution.
 
-5. **Run deterministic validation tests & production build**
-   ```bash
-   npm test
-   npm run build
-   ```
+A conventional single-prompt AI system can generate an event plan quickly, but it may overlook budget inconsistencies, unrealistic deadlines, scheduling conflicts, and missing safety requirements.
 
-## Prompt Engineering & Validation Docs
+EventPilot AI addresses this problem through a **sequential multi-agent workflow**:
+
+1. **Mastermind:** Plans and decomposes the event into ordered tasks, dependencies, and a chronological event-day schedule.
+2. **Workhorse:** Converts the strategy into an itemized INR budget, guest-scaled resource list, and 3-phase checklist.
+3. **Devil's Advocate:** Independently audits the generated plan alongside deterministic TypeScript validators, flags errors, and sends work back for targeted correction.
+
+**Our core idea:**
+
+> Don't just generate an event plan. Build a system that challenges, checks, and improves it.
+
+---
+
+# 2. Problem Statement
+
+### The Agent Trio (AI Event Planner)
+
+The official challenge asks participants to build and deploy an AI Event Planner web application.
+
+Users provide:
+
+- Event type.
+- Event date.
+- Budget (INR).
+- Number of guests.
+
+*(EventPilot AI 2.0 also supports an optional **6-Step Guided Client Consultation** covering venue preferences, decor themes, catering tiers, services, and local city vendor discovery.)*
+
+Three AI agents work as a team to generate:
+
+- Event preparation timeline & event-day schedule.
+- Itemized INR budget allocation.
+- Actionable 3-phase checklist & resource list.
+- Independent audit & verification report.
+
+### Required Agent Responsibilities
+
+| Agent | Official Responsibility |
+|---|---|
+| **Mastermind** | Breaks the task into steps and assigns them |
+| **Workhorse** | Completes each step |
+| **Devil's Advocate** | Checks for mistakes and risks and sends work back to be fixed |
+
+---
+
+# 3. Our Solution
+
+We developed EventPilot AI around a real server-side multi-agent orchestration engine with Server-Sent Events (SSE) streaming and deterministic TypeScript validation.
+
+### How Our Solution Works
+
+```text
+          USER INPUT (4 Mandatory + Optional 6-Step Consultation)
+              |
+              v
+      DATE-AWARE ENGINE (Normal / Accelerated / Rapid-Execution)
+              |
+              v
+        MASTERMIND (Chief Event Strategist)
+              |
+              v
+         WORKHORSE (Event Execution Manager)
+              |
+              v
+      DEVIL'S ADVOCATE + DETERMINISTIC VALIDATOR
+              |
+         +----+----+
+         |         |
+       PASS      ISSUES (Budget Overrun / Overlap / Date / Dependency)
+         |         |
+         v         v
+     VALIDATED   CORRECTION (Max 2 Rounds)
+         |         |
+         v         +----> Responsible Agent (Mastermind / Workhorse)
+     FINAL PLAN              |
+                             v
+                         RE-AUDIT
+```
+
+### The Three-Agent Architecture
+
+#### 🧠 Agent 1: Mastermind
+
+**Role:** Chief Event Strategist
+
+Mastermind analyzes the event type, guest count, and date runway (`daysUntilEvent`) to produce an organized execution strategy.
+
+Responsibilities:
+- Analyze event requirements and planning mode (`normal`, `accelerated`, `rapid-execution`).
+- Decompose the event into ordered preparation tasks with deadlines and dependencies.
+- Build a chronological, conflict-free event-day agenda (`HH:MM`).
+- Pass the strategic structure to Workhorse.
+
+#### ⚙️ Agent 2: Workhorse
+
+**Role:** Event Execution Manager
+
+Workhorse converts Mastermind's strategy into an executable plan in INR.
+
+Responsibilities:
+- Allocate itemized expenses across relevant categories within the budget ceiling.
+- Calculate cost per guest and remaining buffer.
+- Generate resource requirements and a 3-phase checklist (`Before Event`, `Event Day`, `After Event`) with human-confirmation flags.
+- Submit the execution plan for independent auditing.
+
+#### 🛡️ Agent 3: Devil's Advocate
+
+**Role:** Independent Event Auditor
+
+Devil's Advocate reviews both outputs alongside deterministic TypeScript validators.
+
+Responsibilities:
+- Verify total budget arithmetic and ceiling compliance.
+- Detect overlapping schedule tracks or coordinators.
+- Flag circular dependencies, deadline ordering errors, and missing safety tasks.
+- Reject non-compliant outputs with targeted correction directives (up to 2 rounds) and only mark `VALIDATED` when all deterministic checks pass.
+
+---
+
+# 4. What Makes EventPilot AI Different?
+
+| Conventional AI Planner | EventPilot AI |
+|---|---|
+| Single AI response | Three specialized backend agents |
+| One-pass planning | Multi-stage SSE-streamed orchestration |
+| Unverified AI math | Deterministic TypeScript validation gate |
+| Static planning output | Reality-Check Negotiation correction loop |
+| Generic task generation | 3-phase checklist + WhatsApp/Email brief drafts |
+| No local grounding | **EventPilot Local** (real OpenStreetMap + Leaflet map + Gemini budget fit) |
+| No stress testing | **Crisis Lab** (20% budget cut, rain disruption, +20% guest surge) |
+
+### Key Innovation: Reality-Check Negotiation Loop
+
+1. Mastermind creates the strategy and schedule.
+2. Workhorse generates the INR budget and checklist.
+3. Deterministic validators + Devil's Advocate audit the result.
+4. If a budget overrun, date violation, or schedule overlap is detected, Devil's Advocate rejects the affected section with a targeted correction directive.
+5. The responsible agent revises only the affected output.
+6. The revised plan is re-validated and re-audited before receiving `VALIDATED` status (or `NEEDS ATTENTION` if unresolved after 2 rounds).
+
+> Important: AI-generated planning estimates and feasibility checks are not a substitute for verified vendor quotations, venue confirmations, or professional safety assessments.
+
+---
+
+# 5. Application Features
+
+## 5.1 Overview (Command Center + 3D EventPilot Universe)
+- Interactive 3D **EventPilot Universe** (`Three.js` + `React Three Fiber`) showing the miniature event venue and three AI companions animated by real backend SSE states.
+- Top summary cards (**Event Overview**, **Planning Progress**, **Plan Validation**).
+- Live plain-language timeline (*"What is happening with your event?"*) with expandable technical details.
+
+## 5.2 Guided 6-Step Client Consultation Wizard
+- **Step 1:** Event Basics (4 mandatory inputs + times, city autocomplete, locality/PIN, setting).
+- **Step 2:** Venue Requirements + live city venue suggestions with budget lock-in.
+- **Step 3:** Decoration & Event Theme (visual theme cards, quality tiers, customizable elements).
+- **Step 4:** Catering & Food (dietary menu, buffet/plated, courses, allergies, quality tier).
+- **Step 5:** Services & Add-ons (15 selectable services with Required / Optional / Skip / Recommend).
+- **Step 6:** Budget & Launch (**13-Category Realistic Budget Preview** + **Intelligent Budget Negotiation** alternatives).
+
+## 5.3 Event Schedule
+- Chronological preparation timeline and event-day run of show with filters (`All`, `Upcoming`, `Completed`, `High Priority`) and interactive completion toggles.
+
+## 5.4 Budget Planner
+- Donut chart and horizontal category share bars in INR (`₹1,00,000` Indian numbering), cost per guest, remaining buffer, and before-and-after Reality-Check comparisons.
+
+## 5.5 Smart Checklist & Brief Generator
+- Grouped into *Before the Event*, *Event Day*, and *After the Event* with status/priority filters and a **WhatsApp & Email Vendor/Team Brief Generator**.
+
+## 5.6 EventPilot Local (Location-Aware Vendor Discovery)
+- Live city autocomplete (`OpenStreetMap Nominatim`), real business discovery (`OpenStreetMap Overpass API`), interactive **Leaflet** map (`VenueMap.tsx`), venue photos, Gemini city-aware budget estimates, shortlist filtering, and one-click **Select & Audit Budget** integration.
+
+## 5.7 Audit & Risk Report
+- Displays all 5 deterministic validation gates, severity-coded issues, expandable details, and round-by-round correction history.
+
+## 5.8 Crisis Simulator
+- Tests **20% Budget Reduction**, **Unexpected Rain Disruption**, and **20% Guest Count Surge** as clearly-labelled hypothetical scenarios while preserving the original plan.
+
+## 5.9 Final Event Plan & Prompt Docs
+- Print/PDF-ready executive report (`window.print()`), Copy Summary, and an in-app **Prompt Docs** modal for judge inspection.
+
+---
+
+# 6. System Architecture
+
+```text
+                    CLIENT (React + Vite + Tailwind + Three.js + Leaflet)
+                      |
+                      v
+         /api/plan/stream (SSE)  ·  /api/vendors/search  ·  /api/locations/suggest
+                      |
+                      v
+      BACKEND (Express server.mjs / Vercel Serverless api/*.ts)
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+      MASTERMIND   WORKHORSE   DEVIL'S ADVOCATE  (Google Gemini API + 503 Retry/Fallback)
+          |           |           |
+          +-----------+-----------+
+                      |
+                      v
+        DETERMINISTIC VALIDATION ENGINE (Budget · Date · Schedule · Dependencies · Checklist)
+                      |
+             +--------+--------+
+             |                 |
+             v                 v
+         VALIDATED      CORRECTION LOOP (Max 2 Rounds)
+```
+
+---
+
+# 7. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| **React 19 + TypeScript** | Type-safe modular frontend with `React.lazy` route splitting |
+| **Vite 8 + Tailwind CSS v4** | Fast build tooling and Sky Blue / Indigo SaaS design system |
+| **Framer Motion** | Purposeful UI transitions with `prefers-reduced-motion` support |
+| **Three.js + React Three Fiber + Drei** | Interactive 3D Hero Venue (`HeroVenue3D`) & `EventPilotUniverse` |
+| **Recharts** | Interactive INR budget donut and analytics visualizations |
+| **Leaflet** | Interactive vendor discovery map (`VenueMap.tsx`) |
+| **Lucide Icons** | Crisp vector iconography |
+| **Node.js + Express (`backend/`)** | Secure server-side Gemini proxy, SSE orchestrator, and OSM vendor discovery |
+| **Google Gemini API** | `gemini-3.5-flash-lite` with automatic 503/429 retry & fallback |
+| **OpenStreetMap (Nominatim + Overpass)** | Live geocoding and real-world local business discovery |
+| **Vitest + Oxlint** | Deterministic unit testing (13 passing tests) and linting |
+| **Vercel** | Production hosting + serverless API functions (`api/*.ts`) |
+
+---
+
+# 8. Prompt Engineering Methodology
+
+All agent system prompts and JSON output contracts are documented in the repository:
 - [prompts/mastermind.md](prompts/mastermind.md)
 - [prompts/workhorse.md](prompts/workhorse.md)
 - [prompts/devils-advocate.md](prompts/devils-advocate.md)
 - [prompts/correction-prompts.md](prompts/correction-prompts.md)
 - [prompts/crisis-simulation.md](prompts/crisis-simulation.md)
-- [docs/architecture.md](docs/architecture.md)
-- [docs/validation.md](docs/validation.md)
 
-## Known Limitations
-- Estimated INR budgets are planning benchmarks, not verified vendor quotes; tasks marked **Needs Human Confirmation** require organizer sign-off.
-- Maximum 2 automatic correction rounds per orchestration run to prevent infinite agent loops; any remaining issues are surfaced under `NEEDS ATTENTION`.
+Core prompt design principles:
+1. Strict role separation (Strategist vs Execution Manager vs Independent Auditor).
+2. Structured JSON-only output contracts validated before entering the UI.
+3. Explicit anti-fabrication rules (never invent confirmed vendor bookings, ratings, or verified market quotes).
+4. Targeted correction-loop directives rather than full-plan regeneration.
+
+---
+
+# 9. Installation and Local Setup
+
+## Prerequisites
+- **Node.js** (LTS recommended) & **npm**
+- **Git**
+- A **Google Gemini API key** (optional — an explicitly labelled **Demo Mode** is available if no key is configured)
+
+## Step 1: Clone the repository
+```bash
+git clone https://github.com/rushirathod22/PromptWarXSyntax_EVENTPILOT_AI.git
+cd PromptWarXSyntax_EVENTPILOT_AI
+```
+
+## Step 2: Install dependencies
+```bash
+npm install
+```
+
+## Step 3: Configure environment variables
+Copy `.env.example` to `.env` and add your **server-side** Gemini API key:
+```bash
+cp .env.example .env
+```
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+PORT=3001
+```
+
+> **Security note:** `GEMINI_API_KEY` is read exclusively by `backend/server.mjs` and `api/*.ts` serverless functions. It is **never** exposed in `VITE_` client environment variables. Never commit `.env` to GitHub.
+
+## Step 4: Start the development servers
+```bash
+npm run dev
+```
+This starts both the Express backend (`http://localhost:3001`) and Vite frontend (`http://localhost:5173`).
+
+## Step 5: Run tests, lint, and production build
+```bash
+npm test      # Runs 13 deterministic validation, orchestration, and formatter tests
+npm run lint  # Runs oxlint across all source files
+npm run build # Runs TypeScript check + Vite production build
+```
